@@ -1,8 +1,46 @@
+#' Utilities for managing file names.
+#'
+#' \code{filename} provides a S3 class to represent file names, which is 
+#' inter-convertible with \code{character}.
+#'
+#' Either construct a \code{file.name} object with the \code{\link{file.name}}
+#' constructor or convert an existing file name from \code{character} to
+#' \code{file.name} using \code{\link{as.file.name}}.
+#' Then, manage tags and extensions of the \code{file.name} object with
+#' \code{\link{insert}} or \code{\link{replace}}.
+#' Use \code{\link{tag}} to quickly add a tag to a file name (as a
+#' \code{character} or \code{file.name}.
+#' Similarly, the functions \code{\link{set.path}}, \code{\link{set.ext}}, 
+#' \code{\link{set.date}}, and \code{\link{set.time}} can be used
+#' on both \code{character} or \code{file.name} to modify file names.
+#'
+#' @docType package
+#' @name filename
+NULL
 
-file.name <- function(x, path=".", tag=NULL, ext=NULL, date=TRUE, timestamp=FALSE) {
+#' Create a file name.
+#'
+#' This function creates a \code{file.name} object with a file path, tags, 
+#' extensions, date stamp or time stamp.
+#' 
+#' @param x     file name stem
+#' @param path  path to the file
+#' @param tag   tags for the file name
+#' @param ext   file extension
+#' @param date  date stamp (\code{character})
+#' @param time  time stamp (\code{character})
+#' @return a \code{file.name} object
+#' @export
+#' 
+#' @examples
+#' fn <- file.name("data", tag="qc", ext="txt", date="2012-02-02");
+#' print(as.character(fn));
+#' stopifnot(as.character(fn) == "data_qc_2012-02-02.txt");
+#'
+file.name <- function(x, path=NULL, tag=NULL, ext=NULL, date=TRUE, time=FALSE) {
 	if (is(x, "character")) {
 		fn <- structure(
-			list(path=path, fstem=x, tag=tag, ext=ext, date=date, timestamp=timestamp),
+			list(path=path, fstem=x, tag=tag, ext=ext, date=date, time=time),
 			class = "file.name"
 		);
 	} else if (is(x, "file.name")) {
@@ -11,15 +49,52 @@ file.name <- function(x, path=".", tag=NULL, ext=NULL, date=TRUE, timestamp=FALS
 	return(fn);
 }
 
+#' Type checking for file.name
+#' 
+#' This function returns \code{TRUE} if its argument is a \code{file.name}
+#' and \code{FALSE} otherwise.
+#'
+#' @param x   object to check
+#' @return a \code{logical} value
+#'
 is.file.name <- function(x) inherits(x, "file.name");
 
-as.file.name <- function(x, ...) UseMethod("as.file.name");
+#' Coerce to a file.name
+#'
+#' This function coerces an object into a \code{file.name}, if possible.
+#'
+#' @param x    a \code{character} or a \code{file.name}
+#' @param ...  other arguments
+#' @return a \code{file.name} object
+#' @export
+#'
+#' @examples
+#' fn <- as.file.name("data_raw_2011-01-01.txt");
+#' str(fn);
+#' stopifnot(fn$fstem == "data");
+#' stopifnot(fn$tag == "raw");
+#' stopifnot(fn$ext == "txt");
+#' stopifnot(fn$date == "2011-01-01");
+#'
+as.file.name <- function(x, ...) {
+	UseMethod("as.file.name")
+}
 
-as.file.name.file.name <- function(x, tag.char="_", ext.char=".") {
+#' @rdname as.file.name
+#' @export
+as.file.name.file.name <- function(x, ...) {
 	return(x);
 }
 
-as.file.name.character <- function(x, tag.char="_", ext.char=".") {
+#' @rdname as.file.name
+#' @param tag.char  character to delimit tags, defaults to \code{'_'}
+#' @export
+as.file.name.character <- function(
+  x, tag.char=getOption("tag.char"), ...
+) {
+	tag.char <- .get.tag.char(tag.char);
+	ext.char <- .get.ext.char();
+
 	fn <- file.name("");
 	fn$date <- FALSE;
 
@@ -30,7 +105,7 @@ as.file.name.character <- function(x, tag.char="_", ext.char=".") {
 		# proceed with the last part (file name)
 		x <- x[length(x)];
 	} else {
-		fn$path <- ".";
+		fn$path <- NULL;
 	}
 
 	# split file stem from tags
@@ -51,8 +126,8 @@ as.file.name.character <- function(x, tag.char="_", ext.char=".") {
 		# first token matches date format
 		fn$date <- last[1];
 	} else if (length(grep("^\\d+-\\d+-\\d+_\\d+-\\d+-\\d+$", last[1])) > 0) {
-		# first token matches timestamp format: set timestamp flag
-		fn$timestamp <- TRUE;
+		# first token matches timestamp format: set time flag
+		fn$time <- TRUE;
 	} else if (length(x) == 1) {
 		# no tag are found, and first token is neither date nor timestmp: use token as file name stem
 		fn$fstem <- last[1];
@@ -69,169 +144,46 @@ as.file.name.character <- function(x, tag.char="_", ext.char=".") {
 	return(fn);
 }
 
-as.character.file.name <- function(fn, tag.char="_", ext.char=".") {
-	x <- c(fn$fstem, fn$tag);
+#' Coerce a character to a file.name
+#' 
+#' This function coerces a \code{file.name} into a character.
+#'
+#' @param x         a \code{file.name} object
+#' @param tag.char  character to delimit tags, defaults to \code{'_'}
+#' @param ...       unused arguments
+#' @return a \code{character} vector
+#' @export
+#'
+#' @examples
+#' x <- "data_post_2011-01-02";
+#' fn <- as.file.name(x);
+#' y <- as.character(fn);
+#' print(y);
+#' stopifnot(x == y);
+#'
+as.character.file.name <- function(
+  x, tag.char=getOption("tag.char"), ...
+) {
+	tag.char <- .get.tag.char(tag.char);
+	ext.char <- .get.ext.char();
+
+	y <- c(x$fstem, x$tag);
 	# remove empty elements
-	x <- x[x != ""];
-	if (is(fn$date, "logical")) {
-		if (fn$date) {
-			x <- c(x, format(Sys.Date(), "%Y-%m-%d"));
+	y <- y[y != ""];
+	if (is(x$date, "logical")) {
+		if (x$date) {
+			y <- c(y, format(Sys.Date(), "%Y-%m-%d"));
 		} else {
-			if (fn$timestamp) x <- c(x, format(Sys.time(), "%Y-%m-%d_%H-%M-%S"));
+			if (x$time) y <- c(y, format(Sys.time(), "%Y-%m-%d_%H-%M-%S"));
 		}
-	} else if (is(fn$date, "character")) {
-		x <- c(x, fn$date);
-	} else if (is(fn$date, "Date")) {
-		x <- c(x, as.character(fn$date));
-	}
-	fname <- paste(x, collapse=tag.char);
-	fname <- paste(c(fname, fn$ext), collapse=ext.char);
-	return( paste(c(fn$path, fname), collapse=.Platform$file.sep) );
-}
-
-set.date <- function(x, ...) UseMethod("set.date");
-
-
-set.date.file.name <- function(fname, date) {
-	fname$date <- date;
-	return(fname);
-}
-
-set.date.character <- function(fname, date) {
-	fname <- as.file.name(fname);
-	fname$date <- date;
-	return(as.character(fname));
-}
-
-set.path <- function(x, ...) UseMethod("set.path");
-
-set.path.file.name <- function(fname, path) {
-	path <- strsplit(path, .Platform$file.sep, fixed=TRUE)[[1]];
-	fname$path <- path;
-	return(fname);
-}
-
-set.path.character <- function(fname, path) {
-	path <- strsplit(path, .Platform$file.sep, fixed=TRUE)[[1]];
-	fname <- as.file.name(fname);
-	fname$path <- path;
-	return(as.character(fname));
-}
-
-
-make.path <- function(x, ...) UseMethod("make.path");
-
-make.path.file.name <- function(fname, showWarnings=FALSE, recursive=TRUE, ...) {
-	path <- paste(fname$path, collapse=.Platform$file.sep);
-	dir.create(path, showWarnings=showWarnings, recursive=recursive, ...);
-}
-
-make.path.character <- function(fname) {
-	fname <- as.file.name(fname);
-	make.path(fname);
-}
-
-insert <- function(x, ...) UseMethod("insert");
-
-insert.file.name <- function(fname, tag=NULL, tag.pos=NULL, ext=NULL, ext.pos=NA) {
-	# NA - insert at penultimate
-	# NULL - append at end
-
-	if (!is.null(tag)) {
-		if (is.null(fname$tag) || is.null(tag.pos)) {
-			# insert at end
-			fname$tag <- c(fname$tag, tag);
-		} else {
-			n <- length(fname$tag);
-			if (is.na(tag.pos)) {
-				# insert at ultimate position
-				tag.pos <- n;
-			}
-			if (tag.pos == 1) {
-				fname$tag <- c(tag, fname$tag);
-			} else {
-				fname$tag <- c(fname$tag[1:(tag.pos-1)], tag, fname$tag[tag.pos:length(fname$tag)]);
-			}
-		}
+	} else if (is(x$date, "character")) {
+		y <- c(y, x$date);
+	} else if (is(x$date, "Date")) {
+		y <- c(y, as.character(x$date));
 	}
 
-	if (!is.null(ext)) {
-		if (is.null(fname$ext) || is.null(ext.pos)) {
-			# insert at end
-			fname$ext <- c(fname$ext, ext);
-		} else {
-			n <- length(fname$ext);
-			if (is.na(ext.pos)) {
-				# insert at ultimate position
-				ext.pos <- n;
-			}
-			if (ext.pos == 1) {
-				fname$ext <- c(ext, fname$ext);
-			} else {
-				fname$ext <- c(fname$ext[1:(ext.pos-1)],
-						ext, fname$ext[ext.pos:length(fname$ext)]);
-			}
-		}
-	}
-
-	return(fname);
+	# apply tags, extensions, and path
+	fname <- paste(y, collapse=tag.char);
+	fname <- paste(c(fname, x$ext), collapse=ext.char);
+	paste(c(x$path, fname), collapse=.Platform$file.sep)
 }
-
-
-# insert tag or ext at penultimate positions
-insert.character <- function(fname, tag=NULL, tag.pos=NA, ext=NULL, ext.pos=NA, tag.char="_", ext.char=".") {
-
-	# Insert tag
-	x <- strsplit(fname, tag.char, fixed=TRUE)[[1]];
-	if (length(x) == 1 || is.null(tag.pos)) {
-		# original fname has no tag: insert tag in front of ext
-		# alternative, user specified tag to be inserted in front of ext
-		xx <- strsplit(fname, ext.char, fixed=TRUE)[[1]];
-		if (length(xx) == 1) {
-			# original fname has no ext: append tag
-			x <- c(x, tag);
-		} else {
-			# insert tag in front of ext
-			x <- c(paste(c(xx[1], tag), collapse=tag.char), xx[2:length(xx)]);
-			# reconstruct fname ahead of time
-			x <- paste(x, collapse=ext.char);
-		}
-	} else {
-		# default: insert tag at penultimate position
-		if (is.na(tag.pos)) tag.pos <- length(x);
-		if (tag.pos == 1) {
-			x <- c(tag, x);
-		} else {
-			x <- c(x[1:(tag.pos-1)], tag, x[tag.pos:length(x)]);
-		}
-	}
-
-	# Reconstruct fname
-	fname <- paste(x, collapse=tag.char);
-
-	# Insert ext
-	x <- strsplit(fname, ext.char, fixed=TRUE)[[1]];
-	if (length(x) == 1 || is.null(ext.pos)) {
-		# original fname has no ext: append ext
-		# alternative, user specified ext to be appended at the end
-		x <- c(x, ext);
-	} else {
-		# default: insert ext at penultimate position
-		if (is.na(ext.pos)) ext.pos <- length(x);
-		if (ext.pos == 1) {
-			x <- c(ext, x);
-		} else {
-			x <- c(x[1:(ext.pos-1)], ext, x[ext.pos:length(x)]);
-		}
-	}
-
-	# Retrun reconstructed fname
-	return( paste(x, collapse=ext.char) );
-}
-
-tag <- function(x, ...) UseMethod("tag");
-
-tag.file.name <- function(fname, tag=NULL, tag.pos=NULL, ext=NULL, ext.pos=NA) {
-	as.character( insert(fname=fname, tag=tag, tag.pos=tag.pos, ext=ext, ext.pos=ext.pos) )
-}
-
