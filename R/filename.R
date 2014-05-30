@@ -23,12 +23,27 @@ NULL
 #' This function creates a \code{file.name} object with a file path, tags, 
 #' extensions, date stamp or time stamp.
 #' 
+#' The \code{date} and \code{time} parameters can be specified as
+#' \code{character} vectors or date/time objects. If \code{time}
+#' is given as a \code{POSIXct}, it will override \code{date}.
+#' If these parameters are both \code{NULL}, automated date and time stamping 
+#' may be done and is controlled by \code{getOption("timestamp")}.
+#' If this option is \code{NULL}, 0, or less,
+#' no date or time stamping will be done;
+#' if it is 1, only date stamping will be done;
+#' if it is 2 or greater, date-time stamping will be done.
+#' Set \code{date} or \code{time} to \code{NA} to suppress date or 
+#' time stamping for a particular \code{file.name}.
+#' Date and time stamps are shown in ISO 8601 date time format
+#' (%Y-%m-%dT%H%M%S). Colons are not a legal file name character across
+#' platforms and are thus omitted.
+#' 
 #' @param x     file name stem
 #' @param path  path to the file
 #' @param tag   tags for the file name
 #' @param ext   file extension
-#' @param date  date stamp (\code{character})
-#' @param time  time stamp (\code{character})
+#' @param date  date stamp (\code{character} or \code{Date})
+#' @param time  time stamp (\code{character} or \code{POSIXct})
 #' @return a \code{file.name} object
 #' @export
 #' 
@@ -37,16 +52,51 @@ NULL
 #' print(as.character(fn));
 #' stopifnot(as.character(fn) == "data_qc_2012-02-02.txt");
 #'
-file.name <- function(x, path=NULL, tag=NULL, ext=NULL, date=TRUE, time=FALSE) {
-	if (is(x, "character")) {
-		fn <- structure(
-			list(path=path, fstem=x, tag=tag, ext=ext, date=date, time=time),
-			class = "file.name"
-		);
-	} else if (is(x, "file.name")) {
-		fn <- x;
+file.name <- function(x, path=NULL, tag=NULL, ext=NULL, date=NULL, time=NULL) {
+	if (is.character(x)) {
+		fstem <- x;
+	} else if (is.file.name(x)) {
+		fstem <- x$fstem;
 	}
-	return(fn);
+
+	if (is.null(date) && is.null(time)) {
+		# use automated stamping
+		stamp <- getOption("timestamp");
+		if (is.null(stamp) || stamp <= 0) {
+			# no stamping
+			date <- NA;
+			time <- NA;
+		} else if (stamp == 1) {
+			# only date stamping
+			date <- format(Sys.Date(), "%Y-%m-%d");
+			time <- NA;
+		} else {
+			# date-time stamping
+			s <- Sys.time();
+			date <- format(s, "%Y-%m-%d");
+			time <- format(s, "%H%M%S");
+		}
+	} else if (is(time, "POSIXct")) {
+		# set both date and time stamp based on `time` parameter
+		date <- format(time, "%Y-%m-%d");
+		time <- format(time, "%H%M%S");
+	} else if (is(date, "Date")) {
+		# set only date stamp
+		date <- as.character(date);
+		time <- NA;
+	} else if (is.null(time)) {
+		# time alone is NULL, date is specified: no time stamping
+		time <- NA;
+	}
+
+	# date and time should already have been converted to character or NA
+	stopifnot(is.character(date) || is.na(date));
+	stopifnot(is.character(time) || is.na(time));
+
+	structure(
+		list(path=path, fstem=x, tag=tag, ext=ext, date=date, time=time),
+		class = "file.name"
+	)
 }
 
 #' Type checking for file.name
@@ -96,7 +146,8 @@ as.file.name.character <- function(
 	ext.char <- .get.ext.char();
 
 	fn <- file.name("");
-	fn$date <- FALSE;
+	fn$date <- NA;
+	fn$time <- NA;
 
 	# split path into character vectors
 	x <- strsplit(x, .Platform$file.sep, fixed=TRUE)[[1]];
@@ -108,7 +159,10 @@ as.file.name.character <- function(
 		fn$path <- NULL;
 	}
 
-	# split file stem from tags
+	# split file name by the tag character
+	# x[1] is the file stem
+	# of the remaining elements of x, all but the final is a file name tag
+	# the last element of x will need to be split further
 	x <- strsplit(x, tag.char, fixed=TRUE)[[1]];
 
 	if (length(x) > 1) {
@@ -121,15 +175,19 @@ as.file.name.character <- function(
 		
 	}
 
+	# split the last element of x by the extension character
+	# last[1] could be a date stamp, date-time stamp, or a file name tag
 	last <- strsplit(x[length(x)], ext.char, fixed=TRUE)[[1]];
-	if (length(grep("^\\d+-\\d+-\\d+(-[A-Z]+)?$", last[1])) > 0) {
+
+	if (.grepl.date(last[1])) {
 		# first token matches date format
 		fn$date <- last[1];
-	} else if (length(grep("^\\d+-\\d+-\\d+_\\d+-\\d+-\\d+$", last[1])) > 0) {
-		# first token matches timestamp format: set time flag
-		fn$time <- TRUE;
+	} else if (.grepl.date.time(last[1])) {
+		# first token matches date-time format
+		fn <- .set.date.time(fn, last[1]);
 	} else if (length(x) == 1) {
-		# no tag are found, and first token is neither date nor timestmp: use token as file name stem
+		# no tags are found, and first token is neither date nor timestmp: 
+		# use token as file name stem
 		fn$fstem <- last[1];
 	} else {
 		# first token is the final tag: append it
@@ -137,11 +195,11 @@ as.file.name.character <- function(
 	}
 
 	if (length(last) > 1) {
-		# ext are found
+		# all remaining elements of `last` are extensions
 		fn$ext <- last[2:length(last)];
 	}
 
-	return(fn);
+	fn
 }
 
 #' Coerce a character to a file.name
@@ -168,21 +226,19 @@ as.character.file.name <- function(
 	ext.char <- .get.ext.char();
 
 	y <- c(x$fstem, x$tag);
+
 	# remove empty elements
 	y <- y[y != ""];
-	if (is(x$date, "logical")) {
-		if (x$date) {
-			y <- c(y, format(Sys.Date(), "%Y-%m-%d"));
+
+	if (!is.na(x$date)) {
+		if (!is.na(x$time)) {
+			y <- c(y, paste(x$date, x$time, sep="T"));
 		} else {
-			if (x$time) y <- c(y, format(Sys.time(), "%Y-%m-%d_%H-%M-%S"));
+			y <- c(y, x$date);
 		}
-	} else if (is(x$date, "character")) {
-		y <- c(y, x$date);
-	} else if (is(x$date, "Date")) {
-		y <- c(y, as.character(x$date));
 	}
 
-	# apply tags, extensions, and path
+	# concatentate stem, tags, extensions, and path
 	fname <- paste(y, collapse=tag.char);
 	fname <- paste(c(fname, x$ext), collapse=ext.char);
 	paste(c(x$path, fname), collapse=.Platform$file.sep)
