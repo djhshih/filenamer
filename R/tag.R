@@ -1,4 +1,4 @@
-#' Insert tag or extension and coerce to character
+#' Insert file name or extension tag and coerce to character
 #'
 #' This fucntion inserts a tag or extension into a file name and returns
 #' a \code{charcter} vector.

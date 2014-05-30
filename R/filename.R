@@ -7,7 +7,7 @@
 #' constructor or convert an existing file name from \code{character} to
 #' \code{file.name} using \code{\link{as.file.name}}.
 #' Then, manage tags and extensions of the \code{file.name} object with
-#' \code{\link{insert}} or \code{\link{replace}}.
+#' \code{\link{insert}}.
 #' Use \code{\link{tag}} to quickly add a tag to a file name (as a
 #' \code{character} or \code{file.name}.
 #' Similarly, the functions \code{\link{set.path}}, \code{\link{set.ext}}, 
