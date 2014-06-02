@@ -1,8 +1,8 @@
-#' Set path in file name
+#' Set path in filename
 #'
-#' This function sets the path in a file name.
+#' This function sets the path in a filename.
 #' 
-#' @param x     a \code{character} or a \code{file.name}
+#' @param x     a \code{character} or a \code{filename}
 #' @param path  new path to file
 #' @return modified object of the original type
 #' @export
@@ -10,7 +10,7 @@
 #' @examples
 #' x <- "path/data_norm.txt";
 #' y1 <- set.path(x, "new_path");
-#' y2 <- as.character(set.path(as.file.name(x), "new_path"));
+#' y2 <- as.character(set.path(as.filename(x), "new_path"));
 #' print(y1);
 #' print(y2);
 #' stopifnot(y1 == "new_path/data_norm.txt");
@@ -19,7 +19,7 @@
 set.path <- function(x, path) UseMethod("set.path");
 
 #' @export
-set.path.file.name <- function(x, path) {
+set.path.filename <- function(x, path) {
 	if (length(path) == 1) {
 		# path is not already split, so split it
 		path <- strsplit(path, .Platform$file.sep, fixed=TRUE)[[1]];
@@ -30,14 +30,14 @@ set.path.file.name <- function(x, path) {
 
 #' @export
 set.path.character <- function(x, path) {
-	as.character(set.path.file.name(as.file.name(x), path))
+	as.character(set.path.filename(as.filename(x), path))
 }
 
 #' Set file extension
 #'
-#' This function sets the extension in a file name.
+#' This function sets the extension in a filename.
 #' 
-#' @param x     a \code{character} or a \code{file.name}
+#' @param x     a \code{character} or a \code{filename}
 #' @param ext   new file extension
 #' @return modified object of the original type
 #' @export
@@ -45,14 +45,14 @@ set.path.character <- function(x, path) {
 #' @examples
 #' x <- "data_norm_2011-01-03.txt";
 #' y1 <- set.ext(x, "csv");
-#' y2 <- as.character(set.ext(as.file.name(x), "csv"));
+#' y2 <- as.character(set.ext(as.filename(x), "csv"));
 #' stopifnot(y1 == "data_norm_2011-01-03.csv");
 #' stopifnot(y1 == y2);
 #'
 set.ext <- function(x, ext) UseMethod("set.ext");
 
 #' @export
-set.ext.file.name <- function(x, ext) {
+set.ext.filename <- function(x, ext) {
 	if (length(ext) == 1) {
 		# extension is not already split, so split it
 		ext <- strsplit(ext, .get.ext.char(), fixed=TRUE)[[1]];
@@ -63,14 +63,14 @@ set.ext.file.name <- function(x, ext) {
 
 #' @export
 set.ext.character <- function(x, ext) {
-	as.character(set.ext.file.name(as.file.name(x), ext))
+	as.character(set.ext.filename(as.filename(x), ext))
 }
 
-#' Set date stamp in file name
+#' Set date stamp in filename
 #'
-#' This function sets the date stamp in a file name.
+#' This function sets the date stamp in a filename.
 #' 
-#' @param x     a \code{character} or a \code{file.name}
+#' @param x     a \code{character} or a \code{filename}
 #' @param date  new date stamp (\code{character} or \code{Date})
 #' @return modified object of the original type
 #' @export
@@ -78,14 +78,14 @@ set.ext.character <- function(x, ext) {
 #' @examples
 #' x <- "data_norm_2011-01-03.txt";
 #' y1 <- set.date(x, "2011-01-05");
-#' y2 <- as.character(set.date(as.file.name(x), "2011-01-05"));
+#' y2 <- as.character(set.date(as.filename(x), "2011-01-05"));
 #' stopifnot(y1 == "data_norm_2011-01-05.txt");
 #' stopifnot(y1 == y2);
 #'
 set.date <- function(x, date) UseMethod("set.date");
 
 #' @export
-set.date.file.name <- function(x, date) {
+set.date.filename <- function(x, date) {
 	if (is.character(date)) {
 		if (!.grepl.date(date)) {
 			stop("Invalid date format");
@@ -101,14 +101,14 @@ set.date.file.name <- function(x, date) {
 
 #' @export
 set.date.character <- function(x, date) {
-	as.character(set.date.file.name(as.file.name(x), date))
+	as.character(set.date.filename(as.filename(x), date))
 }
 
-#' Set time stamp in file name
+#' Set time stamp in filename
 #'
-#' This function sets the time stamp in a file name.
+#' This function sets the time stamp in a filename.
 #' 
-#' @param x     a \code{character} or a \code{file.name}
+#' @param x     a \code{character} or a \code{filename}
 #' @param time  new time stamp (\code{character} or \code{POSIXct})
 #' @return modified object of the original type
 #' @export
@@ -116,7 +116,7 @@ set.date.character <- function(x, date) {
 #' @examples
 #' x <- "data_norm_2011-01-03T093015.txt";
 #' y1 <- set.time(x, "114530");
-#' y2 <- as.character(set.time(as.file.name(x), "114530"));
+#' y2 <- as.character(set.time(as.filename(x), "114530"));
 #' stopifnot(y1 == "data_norm_2011-01-03T114530.txt");
 #' stopifnot(y1 == y2);
 #' y3 <- set.time(x, "2011-05-05T101500");
@@ -126,11 +126,11 @@ set.date.character <- function(x, date) {
 set.time <- function(x, time) UseMethod("set.time");
 
 #' @export
-set.time.file.name <- function(x, time) {
+set.time.filename <- function(x, time) {
 	if (is.character(time)) {
 		if (.grepl.time(time)) {
 			if (is.na(x$date)) {
-				stop("file.name `x` has no date stamp; cannot apply only time stamp without date stamp");
+				stop("filename `x` has no date stamp; cannot apply only time stamp without date stamp");
 			} else {
 				x$time <- time;
 			}
@@ -150,6 +150,6 @@ set.time.file.name <- function(x, time) {
 
 #' @export
 set.time.character <- function(x, time) {
-	as.character(set.time.file.name(as.file.name(x), time))
+	as.character(set.time.filename(as.filename(x), time))
 }
 

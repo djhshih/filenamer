@@ -30,17 +30,17 @@
 
 # Regular expression match against date format
 # Date and time are separated by "T", as per ISO 8601 specification
-.grepl.date.time <- function(x) {
+.grepl.datetime <- function(x) {
 	grepl("^\\d{4}-\\d{2}-\\d{2}T\\d{6}$", x)
 }
 
-# Set date time for a file.name
-# @param x          file.name
-# @param date.time  date.time character vector (check omitted)
-.set.date.time <- function(x, date.time) {
+# Set datetime for a filename
+# @param x          filename
+# @param datetime  datetime character vector (check omitted)
+.set.datetime <- function(x, datetime) {
 		# date and time are separated by a 'T'
-		date.time <- strsplit(date.time, "T", fixed=TRUE)[[1]];
-		x$date <- date.time[1];
-		x$time <- date.time[2];
+		datetime <- strsplit(datetime, "T", fixed=TRUE)[[1]];
+		x$date <- datetime[1];
+		x$time <- datetime[2];
 		x
 }

@@ -1,18 +1,18 @@
-#' Insert file name or extension tag into a file name
+#' Insert filename or extension tag into a filename
 #' 
-#' This function inserts a tag or extension into a file name.
+#' This function inserts a tag or extension into a filename.
 #' By default, tags are inserted at the ultimate position and extensions
 #' at the penultimate position, if possible.
 #' (That is, the final file extension will not change, unless the insertion
-#' position is specified otherwise or the orginal file name had no extension.)
+#' position is specified otherwise or the orginal filename had no extension.)
 #' 
-#' @param x    file name (\code{character} or \code{file.name})
+#' @param x    filename (\code{character} or \code{filename})
 #' @param ...  other arguments
 #' @return modified object of the original type
 #' @export
 #'
 #' @examples
-#' f <- as.file.name("data_cat_2012-05-01.txt");
+#' f <- as.filename("data_cat_2012-05-01.txt");
 #' g <- insert(f, tag=c("mod", "norm"));
 #' stopifnot(as.character(g) == "data_cat_mod_norm_2012-05-01.txt");
 #' h <- insert(f, ext="sorted");
@@ -25,14 +25,14 @@
 insert <- function(x, ...) UseMethod("insert");
 
 #' @rdname insert
-#' @param tag      one or more file name tags to insert
+#' @param tag      one or more filename tags to insert
 #' @param tag.pos  position at which to insert tag
 #'                 (NULL: append at end; NA: insert at penultimate position)
 #' @param ext      one or more extension tags to insert
 #' @param ext.pos  position at which to insert extension
 #'                 (NULL: append at end; NA: insert at penultimate position)
 #' @export
-insert.file.name <- function(x, tag=NULL, tag.pos=NULL, ext=NULL, ext.pos=NA, ...) {
+insert.filename <- function(x, tag=NULL, tag.pos=NULL, ext=NULL, ext.pos=NA, ...) {
 
 	if (!is.null(tag)) {
 		if (is.null(x$tag) || is.null(tag.pos)) {
@@ -77,5 +77,5 @@ insert.file.name <- function(x, tag=NULL, tag.pos=NULL, ext=NULL, ext.pos=NA, ..
 #' @rdname insert
 #' @export
 insert.character <- function(x, ...) {
-	as.character(insert.file.name(as.file.name(x), ...))
+	as.character(insert.filename(as.filename(x), ...))
 }

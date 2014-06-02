@@ -1,26 +1,26 @@
-#' Utilities for managing file names.
+#' Utilities for managing filenames.
 #'
-#' \code{filename} provides a S3 class to represent file names, which is 
+#' \code{filename} provides a S3 class to represent filenames, which is 
 #' inter-convertible with \code{character}.
 #'
-#' Either construct a \code{file.name} object with the \code{\link{file.name}}
-#' constructor or convert an existing file name from \code{character} to
-#' \code{file.name} using \code{\link{as.file.name}}.
-#' Then, manage tags and extensions of the \code{file.name} object with
+#' Either construct a \code{filename} object with the \code{\link{filename}}
+#' constructor or convert an existing filename from \code{character} to
+#' \code{filename} using \code{\link{as.filename}}.
+#' Then, manage tags and extensions of the \code{filename} object with
 #' \code{\link{insert}}.
-#' Use \code{\link{tag}} to quickly add a tag to a file name (as a
-#' \code{character} or \code{file.name}.
+#' Use \code{\link{tag}} to quickly add a tag to a filename (as a
+#' \code{character} or \code{filename}.
 #' Similarly, the functions \code{\link{set.path}}, \code{\link{set.ext}}, 
 #' \code{\link{set.date}}, and \code{\link{set.time}} can be used
-#' on both \code{character} or \code{file.name} to modify file names.
+#' on both \code{character} or \code{filename} to modify filenames.
 #'
 #' @docType package
 #' @name filename
 NULL
 
-#' Create a file name.
+#' Create a filename.
 #'
-#' This function creates a \code{file.name} object with a file path, tags, 
+#' This function creates a \code{filename} object with a file path, tags, 
 #' extensions, date stamp or time stamp.
 #' 
 #' The \code{date} and \code{time} parameters can be specified as
@@ -33,29 +33,29 @@ NULL
 #' if it is 1, only date stamping will be done;
 #' if it is 2 or greater, date-time stamping will be done.
 #' Set \code{date} or \code{time} to \code{NA} to suppress date or 
-#' time stamping for a particular \code{file.name}.
+#' time stamping for a particular \code{filename}.
 #' Date and time stamps are shown in ISO 8601 date time format
-#' (%Y-%m-%dT%H%M%S). Colons are not a legal file name character across
+#' (%Y-%m-%dT%H%M%S). Colons are not a legal filename character across
 #' platforms and are thus omitted.
 #' 
-#' @param x     file name stem
+#' @param x     filename stem
 #' @param path  path to the file
-#' @param tag   tags for the file name
+#' @param tag   tags for the filename
 #' @param ext   file extension
 #' @param date  date stamp (\code{character} or \code{Date})
 #' @param time  time stamp (\code{character} or \code{POSIXct})
-#' @return a \code{file.name} object
+#' @return a \code{filename} object
 #' @export
 #' 
 #' @examples
-#' fn <- file.name("data", tag="qc", ext="txt", date="2012-02-02");
+#' fn <- filename("data", tag="qc", ext="txt", date="2012-02-02");
 #' print(as.character(fn));
 #' stopifnot(as.character(fn) == "data_qc_2012-02-02.txt");
 #'
-file.name <- function(x, path=NULL, tag=NULL, ext=NULL, date=NULL, time=NULL) {
+filename <- function(x, path=NULL, tag=NULL, ext=NULL, date=NULL, time=NULL) {
 	if (is.character(x)) {
 		fstem <- x;
-	} else if (is.file.name(x)) {
+	} else if (is.filename(x)) {
 		fstem <- x$fstem;
 	}
 
@@ -95,57 +95,57 @@ file.name <- function(x, path=NULL, tag=NULL, ext=NULL, date=NULL, time=NULL) {
 
 	structure(
 		list(path=path, fstem=x, tag=tag, ext=ext, date=date, time=time),
-		class = "file.name"
+		class = "filename"
 	)
 }
 
-#' Type checking for file.name
+#' Type checking for filename
 #' 
-#' This function returns \code{TRUE} if its argument is a \code{file.name}
+#' This function returns \code{TRUE} if its argument is a \code{filename}
 #' and \code{FALSE} otherwise.
 #'
 #' @param x   object to check
 #' @return a \code{logical} value
 #'
-is.file.name <- function(x) inherits(x, "file.name");
+is.filename <- function(x) inherits(x, "filename");
 
-#' Coerce to a file.name
+#' Coerce to a filename
 #'
-#' This function coerces an object into a \code{file.name}, if possible.
+#' This function coerces an object into a \code{filename}, if possible.
 #'
-#' @param x    a \code{character} or a \code{file.name}
+#' @param x    a \code{character} or a \code{filename}
 #' @param ...  other arguments
-#' @return a \code{file.name} object
+#' @return a \code{filename} object
 #' @export
 #'
 #' @examples
-#' fn <- as.file.name("data_raw_2011-01-01.txt");
+#' fn <- as.filename("data_raw_2011-01-01.txt");
 #' str(fn);
 #' stopifnot(fn$fstem == "data");
 #' stopifnot(fn$tag == "raw");
 #' stopifnot(fn$ext == "txt");
 #' stopifnot(fn$date == "2011-01-01");
 #'
-as.file.name <- function(x, ...) {
-	UseMethod("as.file.name")
+as.filename <- function(x, ...) {
+	UseMethod("as.filename")
 }
 
-#' @rdname as.file.name
+#' @rdname as.filename
 #' @export
-as.file.name.file.name <- function(x, ...) {
+as.filename.filename <- function(x, ...) {
 	return(x);
 }
 
-#' @rdname as.file.name
+#' @rdname as.filename
 #' @param tag.char  character to delimit tags, defaults to \code{'_'}
 #' @export
-as.file.name.character <- function(
+as.filename.character <- function(
   x, tag.char=getOption("tag.char"), ...
 ) {
 	tag.char <- .get.tag.char(tag.char);
 	ext.char <- .get.ext.char();
 
-	fn <- file.name("");
+	fn <- filename("");
 	fn$date <- NA;
 	fn$time <- NA;
 
@@ -153,15 +153,15 @@ as.file.name.character <- function(
 	x <- strsplit(x, .Platform$file.sep, fixed=TRUE)[[1]];
 	if (length(x) > 1) {
 		fn$path <- x[1:(length(x)-1)];
-		# proceed with the last part (file name)
+		# proceed with the last part (filename)
 		x <- x[length(x)];
 	} else {
 		fn$path <- NULL;
 	}
 
-	# split file name by the tag character
+	# split filename by the tag character
 	# x[1] is the file stem
-	# of the remaining elements of x, all but the final is a file name tag
+	# of the remaining elements of x, all but the final is a filename tag
 	# the last element of x will need to be split further
 	x <- strsplit(x, tag.char, fixed=TRUE)[[1]];
 
@@ -176,7 +176,7 @@ as.file.name.character <- function(
 	}
 
 	# split the last element of x by the extension character
-	# last[1] could be a date stamp, date-time stamp, or a file name tag
+	# last[1] could be a date stamp, date-time stamp, or a filename tag
 	last <- strsplit(x[length(x)], ext.char, fixed=TRUE)[[1]];
 
 	if (.grepl.date(last[1])) {
@@ -187,7 +187,7 @@ as.file.name.character <- function(
 		fn <- .set.date.time(fn, last[1]);
 	} else if (length(x) == 1) {
 		# no tags are found, and first token is neither date nor timestmp: 
-		# use token as file name stem
+		# use token as filename stem
 		fn$fstem <- last[1];
 	} else {
 		# first token is the final tag: append it
@@ -202,11 +202,11 @@ as.file.name.character <- function(
 	fn
 }
 
-#' Coerce a character to a file.name
+#' Coerce a character to a filename
 #' 
-#' This function coerces a \code{file.name} into a character.
+#' This function coerces a \code{filename} into a character.
 #'
-#' @param x         a \code{file.name} object
+#' @param x         a \code{filename} object
 #' @param tag.char  character to delimit tags, defaults to \code{'_'}
 #' @param ...       unused arguments
 #' @return a \code{character} vector
@@ -214,12 +214,12 @@ as.file.name.character <- function(
 #'
 #' @examples
 #' x <- "data_post_2011-01-02";
-#' fn <- as.file.name(x);
+#' fn <- as.filename(x);
 #' y <- as.character(fn);
 #' print(y);
 #' stopifnot(x == y);
 #'
-as.character.file.name <- function(
+as.character.filename <- function(
   x, tag.char=getOption("tag.char"), ...
 ) {
 	tag.char <- .get.tag.char(tag.char);
