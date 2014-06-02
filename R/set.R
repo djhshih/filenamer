@@ -55,7 +55,7 @@ set_ext <- function(x, ext) UseMethod("set_ext");
 set_ext.filename <- function(x, ext) {
 	if (length(ext) == 1) {
 		# extension is not already split, so split it
-		ext <- strsplit(ext, .get.ext.char(), fixed=TRUE)[[1]];
+		ext <- strsplit(ext, .get_ext_char(), fixed=TRUE)[[1]];
 	}
 	x$ext <- ext;
 	x

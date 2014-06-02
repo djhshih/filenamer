@@ -142,8 +142,8 @@ as.filename.filename <- function(x, ...) {
 as.filename.character <- function(
   x, tag.char=getOption("tag.char"), ...
 ) {
-	tag.char <- .get.tag.char(tag.char);
-	ext.char <- .get.ext.char();
+	tag.char <- .get_tag_char(tag.char);
+	ext.char <- .get_ext_char();
 
 	fn <- filename("");
 	fn$date <- NA;
@@ -182,7 +182,7 @@ as.filename.character <- function(
 	if (.grepl_date(last[1])) {
 		# first token matches date format
 		fn$date <- last[1];
-	} else if (.grepl_date.time(last[1])) {
+	} else if (.grepl_datetime(last[1])) {
 		# first token matches date-time format
 		fn <- .set_datetime(fn, last[1]);
 	} else if (length(x) == 1) {
@@ -222,8 +222,8 @@ as.filename.character <- function(
 as.character.filename <- function(
   x, tag.char=getOption("tag.char"), ...
 ) {
-	tag.char <- .get.tag.char(tag.char);
-	ext.char <- .get.ext.char();
+	tag.char <- .get_tag_char(tag.char);
+	ext.char <- .get_ext_char();
 
 	y <- c(x$fstem, x$tag);
 
