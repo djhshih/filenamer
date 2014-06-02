@@ -10,22 +10,22 @@
 #' @examples
 #' \dontrun{
 #' fn <- as.filename("path/to/file.txt");
-#' make.path(fn);
+#' make_path(fn);
 #' }
 #'
-make.path <- function(x, ...) UseMethod("make.path");
+make_path <- function(x, ...) UseMethod("make_path");
 
-#' @rdname make.path
+#' @rdname make_path
 #' @param showWarnings  whether to show warnings
 #' @param recursive     whether to recursively create all parent directories
 #' @export
-make.path.filename <- function(x, showWarnings=FALSE, recursive=TRUE, ...) {
+make_path.filename <- function(x, showWarnings=FALSE, recursive=TRUE, ...) {
 	path <- paste(x$path, collapse=.Platform$file.sep);
 	dir.create(path, showWarnings=showWarnings, recursive=recursive, ...);
 }
 
-#' @rdname make.path
+#' @rdname make_path
 #' @export
-make.path.character <- function(x, ...) {
-	make.path(as.filename(x), ...);
+make_path.character <- function(x, ...) {
+	make_path(as.filename(x), ...);
 }

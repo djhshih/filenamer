@@ -71,7 +71,7 @@ insert.filename <- function(x, tag=NULL, tag.pos=NULL, ext=NULL, ext.pos=NA, ...
 		}
 	}
 
-	return(x);
+	x
 }
 
 #' @rdname insert

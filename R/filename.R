@@ -10,8 +10,8 @@
 #' \code{\link{insert}}.
 #' Use \code{\link{tag}} to quickly add a tag to a filename (as a
 #' \code{character} or \code{filename}.
-#' Similarly, the functions \code{\link{set.path}}, \code{\link{set.ext}}, 
-#' \code{\link{set.date}}, and \code{\link{set.time}} can be used
+#' Similarly, the functions \code{\link{set_path}}, \code{\link{set_ext}}, 
+#' \code{\link{set_date}}, and \code{\link{set_time}} can be used
 #' on both \code{character} or \code{filename} to modify filenames.
 #'
 #' @docType package
@@ -34,7 +34,7 @@ NULL
 #' if it is 2 or greater, date-time stamping will be done.
 #' Set \code{date} or \code{time} to \code{NA} to suppress date or 
 #' time stamping for a particular \code{filename}.
-#' Date and time stamps are shown in ISO 8601 date time format
+#' Date and time stamps are shown in ISO 8601 date-time format
 #' (%Y-%m-%dT%H%M%S). Colons are not a legal filename character across
 #' platforms and are thus omitted.
 #' 
@@ -179,12 +179,12 @@ as.filename.character <- function(
 	# last[1] could be a date stamp, date-time stamp, or a filename tag
 	last <- strsplit(x[length(x)], ext.char, fixed=TRUE)[[1]];
 
-	if (.grepl.date(last[1])) {
+	if (.grepl_date(last[1])) {
 		# first token matches date format
 		fn$date <- last[1];
-	} else if (.grepl.date.time(last[1])) {
+	} else if (.grepl_date.time(last[1])) {
 		# first token matches date-time format
-		fn <- .set.date.time(fn, last[1]);
+		fn <- .set_datetime(fn, last[1]);
 	} else if (length(x) == 1) {
 		# no tags are found, and first token is neither date nor timestmp: 
 		# use token as filename stem
