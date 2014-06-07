@@ -6,13 +6,15 @@
 #' Either construct a \code{filename} object with the \code{\link{filename}}
 #' constructor or convert an existing filename from \code{character} to
 #' \code{filename} using \code{\link{as.filename}}.
-#' Then, manage tags and extensions of the \code{filename} object with
+#' Then, manage filename and extension tags of the \code{filename} object with
 #' \code{\link{insert}}.
-#' Use \code{\link{tag}} to quickly add a tag to a filename (as a
-#' \code{character} or \code{filename}.
-#' Similarly, the functions \code{\link{set_path}}, \code{\link{set_ext}}, 
+#'
+#' The functions \code{\link{set_path}}, \code{\link{set_ext}}, 
 #' \code{\link{set_date}}, and \code{\link{set_time}} can be used
 #' on both \code{character} or \code{filename} to modify filenames.
+#'
+#' Use \code{\link{tag}} to quickly add or replace a tag on a filename (as a
+#' \code{character} or \code{filename} and coerce into a \code{character}.
 #'
 #' @docType package
 #' @name filename
