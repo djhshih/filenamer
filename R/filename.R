@@ -32,7 +32,7 @@ NULL
 #' may be done and is controlled by \code{getOption("timestamp")}.
 #' If this option is \code{NULL}, 0, or less,
 #' no date or time stamping will be done;
-#' if it is 1, only date stamping will be done;
+#' if it is 1, only date stamping will be done (default);
 #' if it is 2 or greater, date-time stamping will be done.
 #' Set \code{date} or \code{time} to \code{NA} to suppress date or 
 #' time stamping for a particular \code{filename}.
