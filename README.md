@@ -42,7 +42,7 @@ We can also add time stamping, or turn off the stamping completely.
     print(as.character(f))
     ## [1] "cars_2014-06-06T235714.txt"
     
-		# Set option to disable stamping
+    # Set option to disable stamping
     options(timestamp=0)
     f <- filename("cars", ext="txt")
     print(as.character(f))
