@@ -213,7 +213,7 @@ as.filename.character <- function(
 #' @export
 #'
 #' @examples
-#' x <- "data_post_2011-01-02"
+#' x <- "data_post_2011-01-02.txt"
 #' fn <- as.filename(x)
 #' y <- as.character(fn)
 #' print(y)
