@@ -12,15 +12,15 @@
 #' @export
 #'
 #' @examples
-#' f <- as.filename("data_cat_2012-05-01.txt");
-#' g <- insert(f, tag=c("mod", "norm"));
-#' stopifnot(as.character(g) == "data_cat_mod_norm_2012-05-01.txt");
-#' h <- insert(f, ext="sorted");
-#' stopifnot(as.character(h) == "data_cat_2012-05-01.sorted.txt");
-#' i <- insert(f, ext="csv", ext.pos=NULL);
-#' stopifnot(as.character(i) == "data_cat_2012-05-01.txt.csv");
-#' j <- insert(g, tag="qc", tag.pos=2);
-#' stopifnot(as.character(j) == "data_cat_qc_mod_norm_2012-05-01.txt");
+#' f <- as.filename("data_cat_2012-05-01.txt")
+#' g <- insert(f, tag=c("mod", "norm"))
+#' stopifnot(as.character(g) == "data_cat_mod_norm_2012-05-01.txt")
+#' h <- insert(f, ext="sorted")
+#' stopifnot(as.character(h) == "data_cat_2012-05-01.sorted.txt")
+#' i <- insert(f, ext="csv", ext.pos=NULL)
+#' stopifnot(as.character(i) == "data_cat_2012-05-01.txt.csv")
+#' j <- insert(g, tag="qc", tag.pos=2)
+#' stopifnot(as.character(j) == "data_cat_qc_mod_norm_2012-05-01.txt")
 #'
 insert <- function(x, ...) UseMethod("insert");
 

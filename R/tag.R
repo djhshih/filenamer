@@ -9,12 +9,12 @@
 #' @export
 #'
 #' @examples
-#' x <- "data.txt";
-#' y <- tag(x, "qc");
-#' f <- as.filename(x);
-#' g <- tag(f, "qc");
-#' stopifnot(y == "data_qc.txt");
-#' stopifnot(y == g);
+#' x <- "data.txt"
+#' y <- tag(x, "qc")
+#' f <- as.filename(x)
+#' g <- tag(f, "qc")
+#' stopifnot(y == "data_qc.txt")
+#' stopifnot(y == g)
 #'
 tag <- function(x, ...) UseMethod("tag");
 

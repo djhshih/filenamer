@@ -8,13 +8,13 @@
 #' @export
 #' 
 #' @examples
-#' x <- "path/data_norm.txt";
-#' y1 <- set_path(x, "new_path");
-#' y2 <- as.character(set_path(as.filename(x), "new_path"));
-#' print(y1);
-#' print(y2);
-#' stopifnot(y1 == "new_path/data_norm.txt");
-#' stopifnot(y1 == y2);
+#' x <- "path/data_norm.txt"
+#' y1 <- set_path(x, "new_path")
+#' y2 <- as.character(set_path(as.filename(x), "new_path"))
+#' print(y1)
+#' print(y2)
+#' stopifnot(y1 == "new_path/data_norm.txt")
+#' stopifnot(y1 == y2)
 #'
 set_path <- function(x, path) UseMethod("set_path");
 
@@ -43,11 +43,11 @@ set_path.character <- function(x, path) {
 #' @export
 #' 
 #' @examples
-#' x <- "data_norm_2011-01-03.txt";
-#' y1 <- set_ext(x, "csv");
-#' y2 <- as.character(set_ext(as.filename(x), "csv"));
-#' stopifnot(y1 == "data_norm_2011-01-03.csv");
-#' stopifnot(y1 == y2);
+#' x <- "data_norm_2011-01-03.txt"
+#' y1 <- set_ext(x, "csv")
+#' y2 <- as.character(set_ext(as.filename(x), "csv"))
+#' stopifnot(y1 == "data_norm_2011-01-03.csv")
+#' stopifnot(y1 == y2)
 #'
 set_ext <- function(x, ext) UseMethod("set_ext");
 
@@ -76,11 +76,11 @@ set_ext.character <- function(x, ext) {
 #' @export
 #' 
 #' @examples
-#' x <- "data_norm_2011-01-03.txt";
-#' y1 <- set_date(x, "2011-01-05");
-#' y2 <- as.character(set_date(as.filename(x), "2011-01-05"));
-#' stopifnot(y1 == "data_norm_2011-01-05.txt");
-#' stopifnot(y1 == y2);
+#' x <- "data_norm_2011-01-03.txt"
+#' y1 <- set_date(x, "2011-01-05")
+#' y2 <- as.character(set_date(as.filename(x), "2011-01-05"))
+#' stopifnot(y1 == "data_norm_2011-01-05.txt")
+#' stopifnot(y1 == y2)
 #'
 set_date <- function(x, date) UseMethod("set_date");
 
@@ -114,14 +114,14 @@ set_date.character <- function(x, date) {
 #' @export
 #' 
 #' @examples
-#' x <- "data_norm_2011-01-03T093015.txt";
-#' y1 <- set_time(x, "114530");
-#' y2 <- as.character(set_time(as.filename(x), "114530"));
-#' stopifnot(y1 == "data_norm_2011-01-03T114530.txt");
-#' stopifnot(y1 == y2);
-#' y3 <- set_time(x, "2011-05-05T101500");
-#' print(y3);
-#' stopifnot(y3 == "data_norm_2011-05-05T101500.txt");
+#' x <- "data_norm_2011-01-03T093015.txt"
+#' y1 <- set_time(x, "114530")
+#' y2 <- as.character(set_time(as.filename(x), "114530"))
+#' stopifnot(y1 == "data_norm_2011-01-03T114530.txt")
+#' stopifnot(y1 == y2)
+#' y3 <- set_time(x, "2011-05-05T101500")
+#' print(y3)
+#' stopifnot(y3 == "data_norm_2011-05-05T101500.txt")
 #'
 set_time <- function(x, time) UseMethod("set_time");
 

@@ -15,9 +15,9 @@ Clone the repository, build the documentation with roxygen2, then install.
     $ cd filename
     $ R
 
-    R> library(roxygen2);
-    R> roxygenize();
-    R> quit();
+    R> library(roxygen2)
+    R> roxygenize()
+    R> quit()
 
     $ R CMD INSTALL .
 

@@ -9,8 +9,8 @@
 #'
 #' @examples
 #' \dontrun{
-#' fn <- as.filename("path/to/file.txt");
-#' make_path(fn);
+#' fn <- as.filename("path/to/file.txt")
+#' make_path(fn)
 #' }
 #'
 make_path <- function(x, ...) UseMethod("make_path");

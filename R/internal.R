@@ -1,14 +1,14 @@
-## Set the default delimiter characters
+# Set the default delimiter characters
 .get_tag_char <- function(tag.char=getOption("tag.char")) {
 	if (is.null(tag.char)) '_' else tag.char
 }
 
-## Set the default extension character
+# Set the default extension character
 .get_ext_char <- function(ext.char=getOption("ext.char")) {
 	if (is.null(ext.char)) "." else ext.char
 }
 
-## Format Date object
+# Format Date object
 .format_date <- function(x) {
 	format(x, "%Y-%m-%d");
 }
@@ -35,7 +35,7 @@
 }
 
 # Set datetime for a filename
-# @param x          filename
+# @param x         filename
 # @param datetime  datetime character vector (check omitted)
 .set_datetime <- function(x, datetime) {
 		# date and time are separated by a 'T'

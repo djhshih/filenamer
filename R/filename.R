@@ -48,9 +48,9 @@ NULL
 #' @export
 #' 
 #' @examples
-#' fn <- filename("data", tag="qc", ext="txt", date="2012-02-02");
-#' print(as.character(fn));
-#' stopifnot(as.character(fn) == "data_qc_2012-02-02.txt");
+#' fn <- filename("data", tag="qc", ext="txt", date="2012-02-02")
+#' print(as.character(fn))
+#' stopifnot(as.character(fn) == "data_qc_2012-02-02.txt")
 #'
 filename <- function(x, path=NULL, tag=NULL, ext=NULL, date=NULL, time=NULL) {
 	if (is.character(x)) {
@@ -119,12 +119,12 @@ is.filename <- function(x) inherits(x, "filename");
 #' @export
 #'
 #' @examples
-#' fn <- as.filename("data_raw_2011-01-01.txt");
-#' str(fn);
-#' stopifnot(fn$fstem == "data");
-#' stopifnot(fn$tag == "raw");
-#' stopifnot(fn$ext == "txt");
-#' stopifnot(fn$date == "2011-01-01");
+#' fn <- as.filename("data_raw_2011-01-01.txt")
+#' str(fn)
+#' stopifnot(fn$fstem == "data")
+#' stopifnot(fn$tag == "raw")
+#' stopifnot(fn$ext == "txt")
+#' stopifnot(fn$date == "2011-01-01")
 #'
 as.filename <- function(x, ...) {
 	UseMethod("as.filename")
@@ -213,11 +213,11 @@ as.filename.character <- function(
 #' @export
 #'
 #' @examples
-#' x <- "data_post_2011-01-02";
-#' fn <- as.filename(x);
-#' y <- as.character(fn);
-#' print(y);
-#' stopifnot(x == y);
+#' x <- "data_post_2011-01-02"
+#' fn <- as.filename(x)
+#' y <- as.character(fn)
+#' print(y)
+#' stopifnot(x == y)
 #'
 as.character.filename <- function(
   x, tag.char=getOption("tag.char"), ...
