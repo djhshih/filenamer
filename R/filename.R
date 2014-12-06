@@ -29,7 +29,7 @@ NULL
 #' \code{character} vectors or date/time objects. If \code{time}
 #' is given as a \code{POSIXct}, it will override \code{date}.
 #' If these parameters are both \code{NULL}, automated date and time stamping 
-#' may be done and is controlled by \code{getOption("timestamp")}.
+#' may be done and is controlled by \code{getOption("filename.timestamp")}.
 #' If this option is \code{NULL}, 0, or less,
 #' no date or time stamping will be done;
 #' if it is 1, only date stamping will be done;
@@ -39,6 +39,11 @@ NULL
 #' Date and time stamps are shown in ISO 8601 date-time format
 #' (%Y-%m-%dT%H%M%S). Colons are not a legal filename character across
 #' platforms and are thus omitted.
+#'
+#' By default, a date stamped subdirectory is appended to the filepath.
+#' To disable this behaviour, set \code{subdir} to \code{FALSE} or disable
+#' path stamping globally by \code{options(filename.path.timestamp = 0)}.
+#' This option is similar to \code{filename.timestamp} above.
 #' 
 #' @param x     filename stem
 #' @param path  path to the file
@@ -46,6 +51,7 @@ NULL
 #' @param ext   file extension
 #' @param date  date stamp (\code{character} or \code{Date})
 #' @param time  time stamp (\code{character} or \code{POSIXct})
+#' @param subdir  whether to append a date/time stamped subdirectory to path
 #' @return a \code{filename} object
 #' @export
 #' 
@@ -54,7 +60,7 @@ NULL
 #' print(as.character(fn))
 #' stopifnot(as.character(fn) == "data_qc_2012-02-02.txt")
 #'
-filename <- function(x, path=NULL, tag=NULL, ext=NULL, date=NULL, time=NULL) {
+filename <- function(x, path=NULL, tag=NULL, ext=NULL, date=NULL, time=NULL, subdir=TRUE) {
 	if (is.character(x)) {
 		fstem <- x;
 	} else if (is.filename(x)) {
@@ -62,46 +68,21 @@ filename <- function(x, path=NULL, tag=NULL, ext=NULL, date=NULL, time=NULL) {
 		if (is.null(path)) path <- x$path;
 		if (is.null(tag)) tag <- x$tag;
 		if (is.null(ext)) ext <- x$ext;
-		if (is.null(date)) date <- x$date;
-		if (is.null(time)) time <- x$time;
+		# date and time are not copied over to allow new stamping
+		# prevent a new stamped subdirectory from being appended
+		subdir <- FALSE;
 	}
 
-	if (is.null(date) && is.null(time)) {
-		# use automated stamping
-		stamp <- getOption("timestamp");
-		if (is.null(stamp) || stamp <= 0) {
-			# no stamping
-			date <- NA;
-			time <- NA;
-		} else if (stamp == 1) {
-			# only date stamping
-			date <- format(Sys.Date(), "%Y-%m-%d");
-			time <- NA;
-		} else {
-			# date-time stamping
-			s <- Sys.time();
-			date <- format(s, "%Y-%m-%d");
-			time <- format(s, "%H%M%S");
-		}
-	} else if (is(time, "POSIXct")) {
-		# set both date and time stamp based on `time` parameter
-		date <- format(time, "%Y-%m-%d");
-		time <- format(time, "%H%M%S");
-	} else if (is(date, "Date")) {
-		# set only date stamp
-		date <- as.character(date);
-		time <- NA;
-	} else if (is.null(time)) {
-		# time alone is NULL, date is specified: no time stamping
-		time <- NA;
-	}
+	fstamp <- .stamp_datetime(date, time, getOption("filename.timestamp"));
 
-	# date and time should already have been converted to character or NA
-	stopifnot(is.character(date) || is.na(date));
-	stopifnot(is.character(time) || is.na(time));
+	if (subdir) {
+		pstamp <- .stamp_datetime(date, time, getOption("filename.path.timestamp"));
+		path <- .append_datetime(path, pstamp$date, pstamp$time);
+	}
 
 	structure(
-		list(fstem=fstem, path=path, tag=tag, ext=ext, date=date, time=time),
+		list(fstem=fstem, path=path, tag=tag, ext=ext,
+			date=fstamp$date, time=fstamp$time),
 		class = "filename"
 	)
 }
@@ -147,7 +128,7 @@ as.filename.filename <- function(x, ...) {
 #' @param tag.char  character to delimit tags, defaults to \code{'_'}
 #' @export
 as.filename.character <- function(
-  x, tag.char=getOption("tag.char"), ...
+  x, tag.char=NULL, ...
 ) {
 	tag.char <- .get_tag_char(tag.char);
 	ext.char <- .get_ext_char();
@@ -161,7 +142,7 @@ as.filename.character <- function(
 	if (substr(x, nchar(x), nchar(x)) == .Platform$file.sep) {
 		# filepath ends with "/": target is a directory (filename is empty)
 		fn$path <- y;
-		return(fn);
+		x <- "";
 	} else {
 		# target is a file
 		if (length(y) > 1) {
@@ -173,6 +154,8 @@ as.filename.character <- function(
 			fn$path <- NULL;
 		}
 	}
+
+	if (nchar(x) == 0) return(fn);
 
 	# split filename by the tag character
 	# x[1] is the file stem
@@ -235,7 +218,7 @@ as.filename.character <- function(
 #' stopifnot(x == y)
 #'
 as.character.filename <- function(
-  x, tag.char=getOption("tag.char"), ...
+  x, tag.char=NULL, ...
 ) {
 	tag.char <- .get_tag_char(tag.char);
 	ext.char <- .get_ext_char();
@@ -245,16 +228,11 @@ as.character.filename <- function(
 	# remove empty elements
 	y <- y[y != ""];
 
-	if (!is.na(x$date)) {
-		if (!is.na(x$time)) {
-			y <- c(y, paste(x$date, x$time, sep="T"));
-		} else {
-			y <- c(y, x$date);
-		}
-	}
+	y <- .append_datetime(y, x$date, x$time);
 
 	# concatentate stem, tags, extensions, and path
 	fname <- paste(y, collapse=tag.char);
 	fname <- paste(c(fname, x$ext), collapse=ext.char);
 	paste(c(x$path, fname), collapse=.Platform$file.sep)
 }
+
