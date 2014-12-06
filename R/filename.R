@@ -59,6 +59,11 @@ filename <- function(x, path=NULL, tag=NULL, ext=NULL, date=NULL, time=NULL) {
 		fstem <- x;
 	} else if (is.filename(x)) {
 		fstem <- x$fstem;
+		if (is.null(path)) path <- x$path;
+		if (is.null(tag)) tag <- x$tag;
+		if (is.null(ext)) ext <- x$ext;
+		if (is.null(date)) date <- x$date;
+		if (is.null(time)) time <- x$time;
 	}
 
 	if (is.null(date) && is.null(time)) {
@@ -96,7 +101,7 @@ filename <- function(x, path=NULL, tag=NULL, ext=NULL, date=NULL, time=NULL) {
 	stopifnot(is.character(time) || is.na(time));
 
 	structure(
-		list(path=path, fstem=x, tag=tag, ext=ext, date=date, time=time),
+		list(fstem=fstem, path=path, tag=tag, ext=ext, date=date, time=time),
 		class = "filename"
 	)
 }
