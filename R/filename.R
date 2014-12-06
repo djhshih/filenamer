@@ -23,7 +23,7 @@ NULL
 #' Create a filename.
 #'
 #' This function creates a \code{filename} object with a file path, tags, 
-#' extensions, date stamp or time stamp.
+#' extensions, date stamp or date-time stamp.
 #' 
 #' The \code{date} and \code{time} parameters can be specified as
 #' \code{character} vectors or date/time objects. If \code{time}
