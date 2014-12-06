@@ -207,6 +207,7 @@ as.filename.character <- function(
 #'
 #' @param x         a \code{filename} object
 #' @param tag.char  character to delimit tags, defaults to \code{'_'}
+#' @param simplify  if \code{TRUE}, all timestamps are omitted
 #' @param ...       unused arguments
 #' @return a \code{character} vector
 #' @export
@@ -219,7 +220,7 @@ as.filename.character <- function(
 #' stopifnot(x == y)
 #'
 as.character.filename <- function(
-  x, tag.char=NULL, ...
+  x, tag.char=NULL, simplify=FALSE, ...
 ) {
 	tag.char <- .get_tag_char(tag.char);
 	ext.char <- .get_ext_char();
@@ -229,7 +230,17 @@ as.character.filename <- function(
 	# remove empty elements
 	y <- y[y != ""];
 
-	y <- .append_datetime(y, x$date, x$time);
+	if (simplify) {
+		# do not append date/time stamp
+		# further, remove parent directory if it is a date/time stamp
+		last <- x$path[length(x$path)];
+		if (.grepl_date(last) || .grepl_datetime(last)) {
+			# remove parent directory
+			x$path <- x$path[-length(x$path)];
+		}
+	} else {
+		y <- .append_datetime(y, x$date, x$time);
+	}
 
 	# concatentate stem, tags, extensions, and path
 	fname <- paste(y, collapse=tag.char);
