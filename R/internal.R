@@ -37,7 +37,7 @@
 # Set datetime for a filename
 # @param x         filename
 # @param datetime  datetime character vector (check omitted)
-.set_datetime <- function(x, datetime) {
+.set_fdatetime <- function(x, datetime) {
 		# date and time are separated by a 'T'
 		datetime <- strsplit(datetime, "T", fixed=TRUE)[[1]];
 		x$date <- datetime[1];

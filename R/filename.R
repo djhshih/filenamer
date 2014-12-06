@@ -9,8 +9,8 @@
 #' Then, manage filename and extension tags of the \code{filename} object with
 #' \code{\link{insert}}.
 #'
-#' The functions \code{\link{set_path}}, \code{\link{set_ext}}, 
-#' \code{\link{set_date}}, and \code{\link{set_time}} can be used
+#' The functions \code{\link{set_fpath}}, \code{\link{set_fext}}, 
+#' \code{\link{set_fdate}}, and \code{\link{set_ftime}} can be used
 #' on both \code{character} or \code{filename} to modify filenames.
 #'
 #' Use \code{\link{tag}} to quickly add or replace a tag on a filename (as a
@@ -194,7 +194,7 @@ as.filename.character <- function(
 		fn$date <- last[1];
 	} else if (.grepl_datetime(last[1])) {
 		# first token matches date-time format
-		fn <- .set_datetime(fn, last[1]);
+		fn <- .set_fdatetime(fn, last[1]);
 	} else if (length(x) == 1) {
 		# no tags are found, and first token is neither date nor timestmp: 
 		# use token as filename stem
