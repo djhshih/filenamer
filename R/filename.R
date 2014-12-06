@@ -152,13 +152,21 @@ as.filename.character <- function(
 	fn$time <- NA;
 
 	# split path into character vectors
-	x <- strsplit(x, .Platform$file.sep, fixed=TRUE)[[1]];
-	if (length(x) > 1) {
-		fn$path <- x[1:(length(x)-1)];
-		# proceed with the last part (filename)
-		x <- x[length(x)];
+	y <- strsplit(x, .Platform$file.sep, fixed=TRUE)[[1]];
+	if (substr(x, nchar(x), nchar(x)) == .Platform$file.sep) {
+		# filepath ends with "/": target is a directory (filename is empty)
+		fn$path <- y;
+		return(fn);
 	} else {
-		fn$path <- NULL;
+		# target is a file
+		if (length(y) > 1) {
+			fn$path <- y[1:(length(y)-1)];
+			# proceed with the last part (filename)
+			x <- y[length(y)];
+		} else {
+			# filename has no filepath
+			fn$path <- NULL;
+		}
 	}
 
 	# split filename by the tag character
