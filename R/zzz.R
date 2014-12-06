@@ -1,6 +1,6 @@
 .onLoad <- function(libname, pkgname) {
 
-	# default to print time stamp
-	options(timestamp=1);
+	# default to print date-time stamp
+	options(timestamp=2);
 
 }
