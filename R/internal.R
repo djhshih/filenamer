@@ -78,12 +78,12 @@
 		} else {
 			# date-time stamping
 			s <- Sys.time();
-			date <- format(s, "%Y-%m-%d");
+			date <- format(s, "%Y%m%d");
 			time <- format(s, "%H%M%S");
 		}
 	} else if (is(time, "POSIXct")) {
 		# set both date and time stamp based on `time` parameter
-		date <- format(time, "%Y-%m-%d");
+		date <- format(time, "%Y%m%d");
 		time <- format(time, "%H%M%S");
 	} else if (is(date, "Date")) {
 		# set only date stamp

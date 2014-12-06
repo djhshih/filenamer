@@ -36,9 +36,10 @@ NULL
 #' if it is 2 or greater, date-time stamping will be done (default).
 #' Set \code{date} or \code{time} to \code{NA} to suppress date or 
 #' time stamping for a particular \code{filename}.
-#' Date and time stamps are shown in ISO 8601 date-time format
-#' (%Y-%m-%dT%H%M%S). Colons are not a legal filename character across
-#' platforms and are thus omitted.
+#' Stamps are shown in ISO 8601 date format (%Y-%m-%d) or date-time format
+#' (%Y%m%dT%H%M%S). Colons are not a legal filename character across
+#' platforms and are thus omitted; hyphens are omitted from date-time stamps
+#' for brevity.
 #'
 #' By default, a date stamped subdirectory is appended to the filepath.
 #' To disable this behaviour, set \code{subdir} to \code{FALSE} or disable
