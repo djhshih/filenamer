@@ -9,5 +9,5 @@ Description: An S3 class for managing file names. It supports conversions to
     and from character vectors, modifying file extensions and tags, preparing
     file paths, and applying time stamps.
 URL: https://bitbucket.org/dshih/filename
-BugReports: https://bitbucket.org/dshih/filename/issues
+BugReports: https://bitbucket.org/djhshih/filename/issues
 License: GPL (>= 3)
