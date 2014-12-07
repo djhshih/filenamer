@@ -57,9 +57,17 @@ NULL
 #' @export
 #' 
 #' @examples
-#' fn <- filename("data", tag="qc", ext="txt", date="2012-02-02")
+#' # filename is date-time stamped and put in subdirectory by default
+#' fn <- filename("data", tag="qc", ext="txt")
 #' print(as.character(fn))
-#' stopifnot(as.character(fn) == "data_qc_2012-02-02.txt")
+#'
+#' # disable date-time stamping and subdirectory insertion
+#' fn2 <- filename("data", tag="qc", date=NA, time=NA, subdir=FALSE)
+#' print(as.character(fn2))
+#'
+#' # creating a new filename from an existing one yields a new time stamp
+#' fn3 <- filename(fn)
+#' print(as.character(fn3))
 #'
 filename <- function(x, path=NULL, tag=NULL, ext=NULL, date=NULL, time=NULL, subdir=TRUE) {
 	if (is.character(x)) {
@@ -110,10 +118,6 @@ is.filename <- function(x) inherits(x, "filename");
 #' @examples
 #' fn <- as.filename("data_raw_2011-01-01.txt")
 #' str(fn)
-#' stopifnot(fn$fstem == "data")
-#' stopifnot(fn$tag == "raw")
-#' stopifnot(fn$ext == "txt")
-#' stopifnot(fn$date == "2011-01-01")
 #'
 as.filename <- function(x, ...) {
 	UseMethod("as.filename")
@@ -215,9 +219,7 @@ as.filename.character <- function(
 #' @examples
 #' x <- "data_post_2011-01-02.txt"
 #' fn <- as.filename(x)
-#' y <- as.character(fn)
-#' print(y)
-#' stopifnot(x == y)
+#' print(as.character(fn))
 #'
 as.character.filename <- function(
   x, tag.char=NULL, simplify=FALSE, ...

@@ -9,8 +9,7 @@
 #' 
 #' @examples
 #' x <- "path/data.txt.gz"
-#' y <- trim_ext(x)
-#' stopifnot(y == "path/data.txt")
+#' print(trim_ext(x))
 #'
 trim_ext <- function(x, n) UseMethod("trim_ext");
 

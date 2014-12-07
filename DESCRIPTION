@@ -11,3 +11,5 @@ Description: An S3 class for managing file names. It supports conversions to
 URL: https://bitbucket.org/djhshih/filename
 BugReports: https://bitbucket.org/djhshih/filename/issues
 License: GPL (>= 3)
+Suggests:
+    testthat

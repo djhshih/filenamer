@@ -9,12 +9,7 @@
 #' 
 #' @examples
 #' x <- "path/data_norm.txt"
-#' y1 <- set_fpath(x, "new_path")
-#' y2 <- as.character(set_fpath(as.filename(x), "new_path"))
-#' print(y1)
-#' print(y2)
-#' stopifnot(y1 == "new_path/data_norm.txt")
-#' stopifnot(y1 == y2)
+#' print(set_fpath(x, "new_path"))
 #'
 set_fpath <- function(x, path) UseMethod("set_fpath");
 
@@ -44,10 +39,7 @@ set_fpath.character <- function(x, path) {
 #' 
 #' @examples
 #' x <- "data_norm_2011-01-03.txt"
-#' y1 <- set_fext(x, "csv")
-#' y2 <- as.character(set_fext(as.filename(x), "csv"))
-#' stopifnot(y1 == "data_norm_2011-01-03.csv")
-#' stopifnot(y1 == y2)
+#' print(set_fext(x, "csv"))
 #'
 set_fext <- function(x, ext) UseMethod("set_fext");
 
@@ -77,10 +69,7 @@ set_fext.character <- function(x, ext) {
 #' 
 #' @examples
 #' x <- "data_norm_2011-01-03.txt"
-#' y1 <- set_fdate(x, "2011-01-05")
-#' y2 <- as.character(set_fdate(as.filename(x), "2011-01-05"))
-#' stopifnot(y1 == "data_norm_2011-01-05.txt")
-#' stopifnot(y1 == y2)
+#' print(set_fdate(x, "2011-01-05"))
 #'
 set_fdate <- function(x, date) UseMethod("set_fdate");
 
@@ -114,14 +103,11 @@ set_fdate.character <- function(x, date) {
 #' @export
 #' 
 #' @examples
-#' x <- "data_norm_2011-01-03T093015.txt"
-#' y1 <- set_ftime(x, "114530")
-#' y2 <- as.character(set_ftime(as.filename(x), "114530"))
-#' stopifnot(y1 == "data_norm_2011-01-03T114530.txt")
-#' stopifnot(y1 == y2)
-#' y3 <- set_ftime(x, "2011-05-05T101500")
-#' print(y3)
-#' stopifnot(y3 == "data_norm_2011-05-05T101500.txt")
+#' x <- "data_norm_20110103T093015.txt"
+#' # change the time to 30 seconds past 2:45 p.m. 
+#' print(set_ftime(x, "144530"))
+#' # to change the date, time must be specified as well
+#' print(set_ftime(x, "20110505T101500"))
 #'
 set_ftime <- function(x, time) UseMethod("set_ftime");
 
@@ -140,7 +126,7 @@ set_ftime.filename <- function(x, time) {
 			stop("Invalid time or date-time format");
 		}
 	} else if (is(time, "POSIXct")) {
-		x$date <- .format_date(time);
+		x$date <- .format_date(time, compact=TRUE);
 		x$time <- .format_time(time);
 	} else {
 		stop("`time` must be a character or POSIXct object");

@@ -16,15 +16,23 @@
 #' @export
 #'
 #' @examples
-#' f <- as.filename("data_cat_2012-05-01.txt")
+#' f <- as.filename("data_expr_2014-05-01.tsv")
+#'
+#' # new filename with inserted tags for saving normalized data
 #' g <- insert(f, tag=c("mod", "norm"))
-#' stopifnot(as.character(g) == "data_cat_mod_norm_2012-05-01.txt")
+#' print(as.character(g))
+#'
+#' # new filename with inserted extension for saving sorted data
 #' h <- insert(f, ext="sorted")
-#' stopifnot(as.character(h) == "data_cat_2012-05-01.sorted.txt")
+#' print(as.character(h))
+#'
+#' # new filename with different extension for saving in different format
 #' i <- insert(f, ext="csv", replace=TRUE)
-#' stopifnot(as.character(i) == "data_cat_2012-05-01.csv")
+#' print(as.character(i))
+#'
+#' # insert another tag
 #' j <- insert(g, tag="qc", tag.pos=2)
-#' stopifnot(as.character(j) == "data_cat_qc_mod_norm_2012-05-01.txt")
+#' print(as.character(j))
 #'
 insert <- function(x, ...) UseMethod("insert");
 

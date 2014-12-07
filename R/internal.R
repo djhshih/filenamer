@@ -11,8 +11,12 @@
 }
 
 # Format Date object
-.format_date <- function(x) {
-	format(x, "%Y-%m-%d");
+.format_date <- function(x, compact=FALSE) {
+	if (compact) {
+		format(x, "%Y%m%d");
+	} else {
+		format(x, "%Y-%m-%d");
+	}
 }
 
 # Format POSIXct object
