@@ -103,6 +103,7 @@ filename <- function(x, path=NULL, tag=NULL, ext=NULL, date=NULL, time=NULL, sub
 #'
 #' @param x   object to check
 #' @return a \code{logical} value
+#' @export
 #'
 is.filename <- function(x) inherits(x, "filename");
 
