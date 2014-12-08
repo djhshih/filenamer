@@ -1,15 +1,18 @@
 Package: filename
 Type: Package
-Title: Utilities for managing filenames
-Version: 0.1
-Date: 2013-04-19
+Title: Easy management of filenames
+Version: 0.2
+Date: 2014-12-07
 Author: David JH Shih
 Maintainer: David JH Shih <djh.shih@gmail.com>
-Description: An S3 class for managing file names. It supports conversions to
-    and from character vectors, modifying file extensions and tags, preparing
-    file paths, and applying date or date-time stamps.
+Description: Create informative filenames with automatic time stamps and proper
+    extensions. New filenames are automatically (but optionally) time stamped
+    and placed in date stamped directories. Streamline your analysis pipeline
+    with input and output filenames that are more informative than a string of
+    pseudo file extensions.
 URL: https://bitbucket.org/djhshih/filename
 BugReports: https://bitbucket.org/djhshih/filename/issues
 License: GPL (>= 3)
 Suggests:
+    io,
     testthat
