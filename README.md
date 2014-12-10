@@ -1,6 +1,7 @@
 # README #
 
-`filename` is an R package for managing file names. It supports conversions to and from character vectors.
+`filename` is an R package for managing file names with time stamps, tags, and
+subdirectories. It supports conversions to and from character vectors.
 
 ### Dependencies ###
 
@@ -11,7 +12,7 @@
 
 Clone the repository, build the documentation with roxygen2, then install.
 
-    $ git clone https://bitbucket.org/dshih/filename.git
+    $ git clone https://bitbucket.org/djhshih/filename.git
     $ cd filename
     $ R
 
@@ -23,50 +24,86 @@ Clone the repository, build the documentation with roxygen2, then install.
 
 ### Usage ###
 
+    library(filename)
+
 We can create a `filename` object by conversion from a `character` vector.
 
     f <- as.filename("cars.txt")
 
 Alternatively, we can use the `filename` constructor, which by default
-apply a date stamp (when the object is created).
+apply a time stamp (when the filename is created) and places the target file
+in a date-stamped directory.
 
     f <- filename("cars", ext="txt")
-		print(as.character(f))
-		## [1] "cars_2014-06-06.txt"
+    as.character(f)
+    ## [1] "2014-12-09/cars_20141209T184403.txt"
+    
+    # tag() tags a filename and returns the resulting character vector;
+    # without any extra argument, tag() just type casts
+    tag(f)
+    ## [1] "2014-12-09/cars_20141209T184403.txt"
 
-We can also add time stamping, or turn off the stamping completely.
+We can also do only date stamping, or turn off the stamping completely.
 
-    # Set option to enable date-time stamping
-    options(timestamp=2)
+    # Set option to enable only date stamping
+    options(filename.timestamp=1)
+    # Disable automatic date-stamped subdirectory placement
+    options(filename.path.timestamp=0) 
+
     f <- filename("cars", ext="txt")
-    print(as.character(f))
-    ## [1] "cars_2014-06-06T235714.txt"
+    tag(f)
+    ## [1] "cars_2014-12-09.txt"
     
     # Set option to disable stamping
-    options(timestamp=0)
+    options(filename.timestamp=0)
+    
     f <- filename("cars", ext="txt")
-    print(as.character(f))
+    tag(f)
     ## [1] "cars.txt"
 
-We can manage the `filename` using `insert`.
+We can manage `filename` (or `character`) using `insert`.
 
     # Insert a tag
     g <- insert(f, tag="norm")
-    print(as.character(g))
+    tag(g)
     ## [1] "cars_norm.txt"
     
     # Replace the extension
-    g <- insert(f, ext="csv", replace=TRUE)
-    print(as.charater(g))
+    # (if we start with a character vector, we end with a character vector)
+    g <- insert("cars.txt", ext="csv", replace=TRUE)
+    g 
     ## [1] "cars.csv"
     
 We can also use the `tag` function for `insert` + `as.character`.
 
     data(cars)
-    # Plot to file: cars.pdf
     pdf(tag(f, ext="pdf", replace=TRUE))
     plot(dist ~ speed, cars)
     dev.off()
 
-See `?filename`.
+Together with the `io` package, we can name and create files
+painlessly with time stamping and directory organization.
+
+    # Set options back to default values
+    options(filename.timestamp=2)
+    options(filename.path.timestamp=1) 
+    
+    library(io)
+    f <- filename("cars", ext="txt")
+    qwrite(cars, f)
+    qdraw(plot(dist ~ speed, cars), set_fext(f, "pdf"))
+
+    list.files("2014-12-09")
+    ## [1] "cars_20141209T191048.pdf" "cars_20141209T191048.txt"
+
+The time stamps on the files prevent them from being clobbered on repeat
+runs (greater than a second apart). The files are automatically organized into
+subdirectories. Accordingly, you can keep all versions of your results, and
+you have easy access to the latest version in the current directory:
+
+    # Symbolic links are automatically created with simpler names
+    list.files(".", pattern="cars")
+    ## [1] "cars.pdf" "cars.txt"
+
+See `?filename` and `?io`.
 
