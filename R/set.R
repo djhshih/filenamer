@@ -1,6 +1,6 @@
-#' Set path in filename
+#' Set path in a file name
 #'
-#' This function sets the path in a filename.
+#' This function sets the path in a file name.
 #' 
 #' @param x     a \code{character} or a \code{filename}
 #' @param path  new path to file
@@ -30,7 +30,7 @@ set_fpath.character <- function(x, path) {
 
 #' Set file extension
 #'
-#' This function sets the extension in a filename.
+#' This function sets the extension in a file name.
 #' 
 #' @param x     a \code{character} or a \code{filename}
 #' @param ext   new file extension
@@ -58,9 +58,9 @@ set_fext.character <- function(x, ext) {
 	as.character(set_fext.filename(as.filename(x), ext))
 }
 
-#' Set date stamp in filename
+#' Set date stamp in a file name
 #'
-#' This function sets the date stamp in a filename.
+#' This function sets the date stamp in a file name.
 #' 
 #' @param x     a \code{character} or a \code{filename}
 #' @param date  new date stamp (\code{character} or \code{Date})
@@ -93,9 +93,9 @@ set_fdate.character <- function(x, date) {
 	as.character(set_fdate.filename(as.filename(x), date))
 }
 
-#' Set time stamp in filename
+#' Set time stamp in a file name
 #'
-#' This function sets the time stamp in a filename.
+#' This function sets the time stamp in a file name.
 #' 
 #' @param x     a \code{character} or a \code{filename}
 #' @param time  new time stamp (\code{character} or \code{POSIXct})

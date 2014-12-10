@@ -1,4 +1,4 @@
 library(testthat)
-library(filename)
+library(filenamer)
 
 test_check("filename")

@@ -1,9 +1,9 @@
-#' Trim extensions from filename
+#' Trim extensions from a file name
 #'
-#' This function trims extensions from a filename.
+#' This function trims extensions from a file name.
 #' 
 #' @param x     a \code{character} or a \code{filename}
-#' @param n     number of extensions to trim from the end
+#' @param n     number of extensions to trim off the end
 #' @return modified object of the original type
 #' @export
 #' 

@@ -1,9 +1,9 @@
-#' Make path to filename
+#' Create directory structure for a file path
 #'
 #' This function creates directories recursively (as necessary) to the 
 #' specified file.
 #'
-#' @param x    filename (\code{character} or \code{filename})
+#' @param x    file name (\code{character} or \code{filename})
 #' @param ...  other arguments passed to \code{\link{dir.create}}
 #' @export
 #'

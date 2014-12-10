@@ -1,19 +1,19 @@
-#' Utilities for managing filenames.
+#' Utilities for managing file names.
 #'
-#' \code{filename} provides a S3 class to represent filenames, which is 
+#' \code{filename} provides a S3 class to represent file names, which is 
 #' inter-convertible with \code{character}.
 #'
 #' Either construct a \code{filename} object with the \code{\link{filename}}
-#' constructor or convert an existing filename from \code{character} to
+#' constructor or convert an existing file name from \code{character} to
 #' \code{filename} using \code{\link{as.filename}}.
-#' Then, manage filename and extension tags of the \code{filename} object with
+#' Then, manage the tags and extensions of the \code{filename} object with
 #' \code{\link{insert}}.
 #'
 #' The functions \code{\link{set_fpath}}, \code{\link{set_fext}}, 
 #' \code{\link{set_fdate}}, and \code{\link{set_ftime}} can be used
-#' on both \code{character} or \code{filename} to modify filenames.
+#' on both \code{character} or \code{filename} to modify file names.
 #'
-#' Use \code{\link{tag}} to quickly add or replace a tag on a filename (as a
+#' Use \code{\link{tag}} to quickly add or replace a tag on a file name (as a
 #' \code{character} or \code{filename} and coerce into a \code{character}.
 #'
 #' @docType package
@@ -29,7 +29,7 @@ NULL
 #' \code{character} vectors or date/time objects. If \code{time}
 #' is given as a \code{POSIXct}, it will override \code{date}.
 #' If these parameters are both \code{NULL}, automated date and time stamping 
-#' may be done and is controlled by \code{getOption("filename.timestamp")}.
+#' may be done and is controlled by \code{getOption("filenamer.timestamp")}.
 #' If this option is \code{NULL}, 0, or less,
 #' no date or time stamping will be done;
 #' if it is 1, only date stamping will be done;
@@ -37,18 +37,18 @@ NULL
 #' Set \code{date} or \code{time} to \code{NA} to suppress date or 
 #' time stamping for a particular \code{filename}.
 #' Stamps are shown in ISO 8601 date format (%Y-%m-%d) or date-time format
-#' (%Y%m%dT%H%M%S). Colons are not a legal filename character across
+#' (%Y%m%dT%H%M%S). Colons are not a legal file name character across
 #' platforms and are thus omitted; hyphens are omitted from date-time stamps
 #' for brevity.
 #'
 #' By default, a date stamped subdirectory is appended to the filepath.
 #' To disable this behaviour, set \code{subdir} to \code{FALSE} or disable
-#' path stamping globally by \code{options(filename.path.timestamp = 0)}.
-#' This option is similar to \code{filename.timestamp} above.
+#' path stamping globally by \code{options(filenamer.path.timestamp = 0)}.
+#' This option is similar to \code{filenamer.timestamp} above.
 #' 
-#' @param x     filename stem
+#' @param x     file name stem
 #' @param path  path to the file
-#' @param tag   tags for the filename
+#' @param tag   tags for the file name
 #' @param ext   file extension
 #' @param date  date stamp (\code{character} or \code{Date})
 #' @param time  time stamp (\code{character} or \code{POSIXct})
@@ -57,7 +57,7 @@ NULL
 #' @export
 #' 
 #' @examples
-#' # filename is date-time stamped and put in subdirectory by default
+#' # file name is date-time stamped and put in subdirectory by default
 #' fn <- filename("data", tag="qc", ext="txt")
 #' print(as.character(fn))
 #'
@@ -65,7 +65,7 @@ NULL
 #' fn2 <- filename("data", tag="qc", date=NA, time=NA, subdir=FALSE)
 #' print(as.character(fn2))
 #'
-#' # creating a new filename from an existing one yields a new time stamp
+#' # creating a new file name from an existing one yields a new time stamp
 #' fn3 <- filename(fn)
 #' print(as.character(fn3))
 #'
@@ -82,10 +82,10 @@ filename <- function(x, path=NULL, tag=NULL, ext=NULL, date=NULL, time=NULL, sub
 		subdir <- FALSE;
 	}
 
-	fstamp <- .stamp_datetime(date, time, getOption("filename.timestamp"));
+	fstamp <- .stamp_datetime(date, time, getOption("filenamer.timestamp"));
 
 	if (subdir) {
-		pstamp <- .stamp_datetime(date, time, getOption("filename.path.timestamp"));
+		pstamp <- .stamp_datetime(date, time, getOption("filenamer.path.timestamp"));
 		path <- .append_datetime(path, pstamp$date, pstamp$time);
 	}
 
@@ -146,26 +146,26 @@ as.filename.character <- function(
 	# split path into character vectors
 	y <- strsplit(x, .Platform$file.sep, fixed=TRUE)[[1]];
 	if (substr(x, nchar(x), nchar(x)) == .Platform$file.sep) {
-		# filepath ends with "/": target is a directory (filename is empty)
+		# filepath ends with "/": target is a directory (file name is empty)
 		fn$path <- y;
 		x <- "";
 	} else {
 		# target is a file
 		if (length(y) > 1) {
 			fn$path <- y[1:(length(y)-1)];
-			# proceed with the last part (filename)
+			# proceed with the last part (file name)
 			x <- y[length(y)];
 		} else {
-			# filename has no filepath
+			# file name has no filepath
 			fn$path <- NULL;
 		}
 	}
 
 	if (nchar(x) == 0) return(fn);
 
-	# split filename by the tag character
+	# split file name by the tag character
 	# x[1] is the file stem
-	# of the remaining elements of x, all but the final is a filename tag
+	# of the remaining elements of x, all but the final is a file name tag
 	# the last element of x will need to be split further
 	x <- strsplit(x, tag.char, fixed=TRUE)[[1]];
 
@@ -180,7 +180,7 @@ as.filename.character <- function(
 	}
 
 	# split the last element of x by the extension character
-	# last[1] could be a date stamp, date-time stamp, or a filename tag
+	# last[1] could be a date stamp, date-time stamp, or a file name tag
 	last <- strsplit(x[length(x)], ext.char, fixed=TRUE)[[1]];
 
 	if (.grepl_date(last[1])) {
@@ -191,7 +191,7 @@ as.filename.character <- function(
 		fn <- .set_fdatetime(fn, last[1]);
 	} else if (length(x) == 1) {
 		# no tags are found, and first token is neither date nor timestmp: 
-		# use token as filename stem
+		# use token as file name stem
 		fn$fstem <- last[1];
 	} else {
 		# first token is the final tag: append it

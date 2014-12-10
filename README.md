@@ -1,7 +1,7 @@
 # README #
 
-`filename` is an R package for managing filenames with time stamps, tags, and
-subdirectories. It allows quick derivation of new filenames and supports
+`filenamer` is an R package for managing file names with time stamps, tags, and
+subdirectories. It facilitates quick derivation of new file names and supports
 conversions to and from character vectors.
 
 ### Dependencies ###
@@ -13,7 +13,7 @@ conversions to and from character vectors.
 
 Clone the repository, build the documentation with roxygen2, then install.
 
-    $ git clone https://bitbucket.org/djhshih/filename.git
+    $ git clone https://bitbucket.org/djhshih/filenamer.git
     $ cd filename
     $ R
 
@@ -25,21 +25,21 @@ Clone the repository, build the documentation with roxygen2, then install.
 
 ### Usage ###
 
-    library(filename)
+    library(filenamer)
 
-We can create a `filename` object by conversion from a `character` vector.
+We can create a `filenamer` object by conversion from a `character` vector.
 
     f <- as.filename("cars.txt")
 
 Alternatively, we can use the `filename` constructor, which by default
-apply a time stamp (when the filename is created) and places the target file
+apply a time stamp (when the file name is created) and places the target file
 in a date-stamped directory.
 
     f <- filename("cars", ext="txt")
     as.character(f)
     ## [1] "2014-12-09/cars_20141209T184403.txt"
     
-    # tag() tags a filename and returns the resulting character vector;
+    # tag() tags a file name and returns the resulting character vector;
     # without any extra argument, tag() just type casts
     tag(f)
     ## [1] "2014-12-09/cars_20141209T184403.txt"
@@ -65,7 +65,7 @@ We can also do only date stamping, or turn off the stamping completely.
 
 We can manage `filename` (or `character`) using `insert`.
 
-    # Insert a tag to derive a new filename for the normalized data
+    # Insert a tag to derive a new file name for the normalized data
     g <- insert(f, tag="norm")
     tag(g)
     ## [1] "cars_norm.txt"
@@ -97,14 +97,14 @@ structure is automatically created by `io::qwrite`.
     qdraw(plot(dist ~ speed, cars), set_fext(f, "pdf"))
     
     # Sometimes when the plot has many graphical elements,
-    # it may be better to output it in a bitmap format;
-    # you do so by changing the file extension
+    # you may wish to output the plot in a bitmap format;
+    # you do so by simply changing the file extension
     qdraw(plot(dist ~ speed, cars), set_fext(f, "png"))
 
     list.files("out/2014-12-09")
     ## [1] "cars_20141209T191048.pdf" "cars_20141209T191048.txt"
 
-The time stamps on the files prevent them from being clobbered on repeat
+The time stamps on the file names prevent them from being clobbered on repeat
 runs (that are more than a second apart). The files are automatically organized
 into subdirectories. Accordingly, you can keep all versions of your results, and
 you have ready access to the latest version in the base directory:

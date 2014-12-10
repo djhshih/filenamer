@@ -1,16 +1,16 @@
-#' Insert filename or extension tag into a filename
+#' Insert tag or extension into a file name
 #' 
-#' This function inserts a filename or extension tag into a filename.
-#' It can also replace a tag in a filename.
+#' This function inserts a tag or extension into a file name.
+#' It can also replace an element of a file name.
 #'
 #' By default, tags are inserted at the ultimate position and extensions
 #' at the penultimate position, if possible.
 #' (That is, the final file extension will not change, unless the insertion
-#' position is specified otherwise or the orginal filename had no extension.)
+#' position is specified otherwise or the orginal file name had no extension.)
 #' If \code{replace} is \code{TRUE}, the tag at the indicated position is 
 #' replaced by the new tag instead.
 #' 
-#' @param x    filename (\code{character} or \code{filename})
+#' @param x    file name (\code{character} or \code{filename})
 #' @param ...  unused arguments
 #' @return modified object of the original type
 #' @export
@@ -18,15 +18,15 @@
 #' @examples
 #' f <- as.filename("data_expr_2014-05-01.tsv")
 #'
-#' # new filename with inserted tags for saving normalized data
+#' # new file name with inserted tags for saving normalized data
 #' g <- insert(f, tag=c("mod", "norm"))
 #' print(as.character(g))
 #'
-#' # new filename with inserted extension for saving sorted data
+#' # new file name with inserted extension for saving sorted data
 #' h <- insert(f, ext="sorted")
 #' print(as.character(h))
 #'
-#' # new filename with different extension for saving in different format
+#' # new file name with different extension for saving in different format
 #' i <- insert(f, ext="csv", replace=TRUE)
 #' print(as.character(i))
 #'
@@ -37,13 +37,13 @@
 insert <- function(x, ...) UseMethod("insert");
 
 #' @rdname insert
-#' @param tag      one or more filename tags to insert
+#' @param tag      one or more file name tags to insert
 #' @param tag.pos  position at which to insert tag
 #'                 (\code{NULL}: append at the end or replace tag)
-#' @param ext      one or more extension tags to insert
+#' @param ext      one or more file extension tags to insert
 #' @param ext.pos  position at which to insert extension
 #'                 (\code{NULL}: insert at penultimate position)
-#' @param replace  if \code{TRUE}, filename or extension tag is replaced
+#' @param replace  if \code{TRUE}, tag or extension is replaced
 #'                 (default: replace last tag)
 #' @export
 insert.filename <- function(
@@ -62,7 +62,7 @@ insert.filename <- function(
 					# replace last tag
 					tag.pos <- n;
 				} else if (tag.pos > n) {
-					stop("Attempting to replace nonexistent filename tag")
+					stop("Cannot replace nonexistent file name tag")
 				}
 				x$tag[tag.pos] <- tag;
 			} else {
@@ -72,7 +72,7 @@ insert.filename <- function(
 				} else if (tag.pos == 1) {
 					x$tag <- c(tag, x$tag);
 				} else if (tag.pos > n) {
-					stop("Attempting to add filename tag at illegal position")
+					stop("Cannot add file name tag at illegal position")
 				} else {
 					x$tag <- c(x$tag[1:(tag.pos-1)], tag, x$tag[tag.pos:length(x$tag)]);
 				}
@@ -91,7 +91,7 @@ insert.filename <- function(
 					# replace last extension
 					ext.pos <- n;
 				} else if (ext.pos > n) {
-					stop("Attempting to replace nonexistent extension tag")
+					stop("Cannot replace nonexistent extension tag")
 				}
 				x$ext[ext.pos] <- ext;
 			} else {
@@ -102,7 +102,7 @@ insert.filename <- function(
 				if (ext.pos == 1) {
 					x$ext <- c(ext, x$ext);
 				} else if (ext.pos > n) {
-					stop("Attempting to add extension tag at illegal position")
+					stop("Cannot add extension tag at illegal position")
 				} else {
 					x$ext <- c(x$ext[1:(ext.pos-1)],
 							ext, x$ext[ext.pos:length(x$ext)]);
