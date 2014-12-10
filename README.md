@@ -1,7 +1,8 @@
 # README #
 
-`filename` is an R package for managing file names with time stamps, tags, and
-subdirectories. It supports conversions to and from character vectors.
+`filename` is an R package for managing filenames with time stamps, tags, and
+subdirectories. It allows quick derivation of new filenames and supports
+conversions to and from character vectors.
 
 ### Dependencies ###
 
@@ -47,6 +48,7 @@ We can also do only date stamping, or turn off the stamping completely.
 
     # Set option to enable only date stamping
     options(filename.timestamp=1)
+    
     # Disable automatic date-stamped subdirectory placement
     options(filename.path.timestamp=0) 
 
@@ -63,7 +65,7 @@ We can also do only date stamping, or turn off the stamping completely.
 
 We can manage `filename` (or `character`) using `insert`.
 
-    # Insert a tag
+    # Insert a tag to derive a new filename for the normalized data
     g <- insert(f, tag="norm")
     tag(g)
     ## [1] "cars_norm.txt"
@@ -93,14 +95,19 @@ structure is automatically created by `io::qwrite`.
     f <- filename("cars", path="out", ext="txt")
     qwrite(cars, f)
     qdraw(plot(dist ~ speed, cars), set_fext(f, "pdf"))
+    
+    # Sometimes when the plot has many graphical elements,
+    # it may be better to output it in a bitmap format;
+    # you do so by changing the file extension
+    qdraw(plot(dist ~ speed, cars), set_fext(f, "png"))
 
     list.files("out/2014-12-09")
     ## [1] "cars_20141209T191048.pdf" "cars_20141209T191048.txt"
 
 The time stamps on the files prevent them from being clobbered on repeat
-runs (greater than a second apart). The files are automatically organized into
-subdirectories. Accordingly, you can keep all versions of your results, and
-you have easy access to the latest version in the base directory:
+runs (that are more than a second apart). The files are automatically organized
+into subdirectories. Accordingly, you can keep all versions of your results, and
+you have ready access to the latest version in the base directory:
 
     # Symbolic links are automatically created with simpler names
     list.files("out", pattern="cars")
