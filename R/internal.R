@@ -26,18 +26,30 @@
 
 # Regular expression match against date format
 .grepl_date <- function(x) {
-	grepl("^\\d{4}-\\d{2}-\\d{2}(-[A-Z]+)?$", x)
+	if (is.null(x)) {
+		FALSE
+	} else {
+		grepl("^\\d{4}-\\d{2}-\\d{2}(-[A-Z]+)?$", x)
+	}
 }
 
 # Regular expression match against date format
 .grepl_time <- function(x) {
-	grepl("^\\d{6}$", x)
+	if (is.null(x)) {
+		FALSE
+	} else {
+		grepl("^\\d{6}$", x)
+	}
 }
 
 # Regular expression match against date format
 # Date and time are separated by "T", as per ISO 8601 specification
 .grepl_datetime <- function(x) {
-	grepl("^\\d{4}-?\\d{2}-?\\d{2}T\\d{6}$", x)
+	if (is.null(x)) {
+		FALSE
+	} else {
+		grepl("^\\d{4}-?\\d{2}-?\\d{2}T\\d{6}$", x)
+	}
 }
 
 # Set datetime for a filename
