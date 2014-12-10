@@ -70,7 +70,7 @@ We can manage `filename` (or `character`) using `insert`.
     
     # Replace the extension
     # (if we start with a character vector, we end with a character vector)
-    g <- insert("cars.txt", ext="csv", replace=TRUE)
+    g <- set_ext("cars.txt", "csv")
     g 
     ## [1] "cars.csv"
     
@@ -82,27 +82,28 @@ We can also use the `tag` function for `insert` + `as.character`.
     dev.off()
 
 Together with the `io` package, we can name and create files
-painlessly with time stamping and directory organization.
+painlessly with time stamping and directory organization. The directory
+structure is automatically created by `io::qwrite`.
 
     # Set options back to default values
     options(filename.timestamp=2)
     options(filename.path.timestamp=1) 
     
     library(io)
-    f <- filename("cars", ext="txt")
+    f <- filename("cars", path="out", ext="txt")
     qwrite(cars, f)
     qdraw(plot(dist ~ speed, cars), set_fext(f, "pdf"))
 
-    list.files("2014-12-09")
+    list.files("out/2014-12-09")
     ## [1] "cars_20141209T191048.pdf" "cars_20141209T191048.txt"
 
 The time stamps on the files prevent them from being clobbered on repeat
 runs (greater than a second apart). The files are automatically organized into
 subdirectories. Accordingly, you can keep all versions of your results, and
-you have easy access to the latest version in the current directory:
+you have easy access to the latest version in the base directory:
 
     # Symbolic links are automatically created with simpler names
-    list.files(".", pattern="cars")
+    list.files("out", pattern="cars")
     ## [1] "cars.pdf" "cars.txt"
 
 See `?filename` and `?io`.
