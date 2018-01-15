@@ -42,7 +42,7 @@ set_fpath.character <- function(x, path) {
 #' x <- "data_norm_2011-01-03.txt"
 #' print(set_fext(x, "csv"))
 #'
-set_fext <- function(x, ext) UseMethod("set_fext");
+set_fext <- function(x, ext, all) UseMethod("set_fext");
 
 #' @export
 set_fext.filename <- function(x, ext, all=FALSE) {
