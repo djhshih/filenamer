@@ -201,7 +201,10 @@ as.filename.character <- function(
 
 	if (length(last) > 1) {
 		# all remaining elements of `last` are extensions
-		fn$ext <- last[2:length(last)];
+		ext <- last[2:length(last)];
+		if (ext != "") {
+			fn$ext <- ext;
+		}
 	}
 
 	fn
