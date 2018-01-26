@@ -9,8 +9,9 @@
 #'
 #' @examples
 #' \dontrun{
-#' # CRAN policy forbids package example to write to local or home directory,
-#' # even inside \dontrun because the user may copy-and-paste;
+#' # CRAN policy forbids package example to write to current directory,
+#' # even inside \dontrun because the user may copy-and-paste and 
+#' # polute his/her current directory;
 #' # in real-world setting, the `tempdir` path prefix is unnecessary
 #' x <- file.path(tempdir(), "path/to/file.txt")
 #'
