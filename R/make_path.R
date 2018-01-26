@@ -9,7 +9,10 @@
 #'
 #' @examples
 #' \dontrun{
-#' fn <- as.filename("path/to/file.txt")
+#' # CRAN policy forbids package example to write to local or home directory,
+#' # even inside \dontrun;
+#' # in real-world setting, the `tempdir` prefix is unnecessary
+#' fn <- as.filename(file.path(tempdir(), "path/to/file.txt"))
 #' make_path(fn)
 #' }
 #'
