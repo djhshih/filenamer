@@ -19,7 +19,7 @@
 #' platforms and are thus omitted; hyphens are omitted from date-time stamps
 #' for brevity.
 #'
-#' By default, a date stamped subdirectory is appended to the filepath.
+#' By default, a date stamped subdirectory is appended to the file path.
 #' To disable this behaviour, set \code{subdir} to \code{FALSE} or disable
 #' path stamping globally by \code{options(filenamer.path.timestamp = 0)}.
 #' This option is similar to \code{filenamer.timestamp} above.
