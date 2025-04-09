@@ -108,17 +108,24 @@ as.filename.filename <- function(x, ...) {
 	return(x);
 }
 
-scrub <- function(x, pattern, replacement, ...) {
+scrub <- function(x, pattern, replacement="", ...) {
 	gsub(pattern, replacement, x, ...)
 }
 
 .sanitize <- function(x) {
-	tolower(x) |>
-		# remove special characters
-		scrub("[?%*:|\"'<>;=&#$@!~^`]", "") |>
-		scrub("\\[|\\]|\\(|\\)|\\{|\\}", "") |>
-		# replace multiple whitespaces with a single dash
-		scrub("\\s+", "-")
+	# convert to lower case
+	# remove special characters
+	# remove parentheses
+	# replace multiple whitespaces with a single dash
+	scrub(
+		scrub(
+			scrub(
+				tolower(x), "[?%*:|\"'<>;=&#$@!~^`]"
+			),
+			"\\[|\\]|\\(|\\)|\\{|\\}"
+		),
+		"\\s+", "-"
+	)
 }
 
 #' @rdname as.filename
