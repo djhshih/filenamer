@@ -31,4 +31,8 @@ Useful links:
 }
 
 }
+\author{
+\strong{Maintainer}: David J. H. Shih \email{djh.shih@gmail.com}
+
+}
 \keyword{internal}
