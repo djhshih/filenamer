@@ -228,7 +228,7 @@ as.filename.character <- function(
 #' print(as.character(fn))
 #'
 as.character.filename <- function(
-  x, tag.char=NULL, simplify=FALSE, sanitize=TRUE, ...
+  x, tag.char=NULL, simplify=FALSE, sanitize=FALSE, ...
 ) {
 	tag.char <- .get_tag_char(tag.char);
 	ext.char <- .get_ext_char();
