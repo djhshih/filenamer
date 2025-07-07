@@ -4,7 +4,7 @@
 \alias{as.character.filename}
 \title{Coerce a character to a filename}
 \usage{
-\method{as.character}{filename}(x, tag.char = NULL, simplify = FALSE, sanitize = TRUE, ...)
+\method{as.character}{filename}(x, tag.char = NULL, simplify = FALSE, sanitize = FALSE, ...)
 }
 \arguments{
 \item{x}{a \code{filename} object}
